@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_COMPETITIONS_CATALOG } from '../data/competitionsCatalog';
 import { getAllDefaultTeams } from '../data/teamsCatalog';
+import { AdminResearchConsole } from '../components/AdminResearchConsole';
 import { usePlatform } from '../context/PlatformContext';
 import {
   appendSyncLog,
@@ -605,8 +606,19 @@ export function AdminPage() {
           <p className="text-sm text-slate-300 leading-relaxed">
             {user
               ? `Le compte ${user.email} ne dispose pas des privilèges d'administration. Connectez-vous avec un compte administrateur autorisé.`
-              : "Connectez-vous via Google Firebase Authentication pour configurer les clés API, gérer les compétitions, déclencher les synchronisations et auditer les journaux."}
+              : "Connectez-vous via Google pour ouvrir la console de recherche temps réel (tous les matchs de demain, journaux serveur ESPN + Google Gemini Search Grounding) et gérer le pipeline."}
           </p>
+          <div className="rounded-lg bg-[#080D18] border border-slate-800 p-3.5 text-left text-xs text-slate-300 space-y-1">
+            <p className="font-semibold text-white">
+              Technologies de recherche utilisées :
+            </p>
+            <p>
+              · <span className="text-sky-300">ESPN Live API</span> (<code className="text-[11px] text-slate-400">site.web.api.espn.com</code>) pour calendriers, classements, dépêches et lignes DraftKings.
+            </p>
+            <p>
+              · <span className="text-emerald-300">Google Gemini + Google Search Grounding</span> pour les recherches web multi-sources vérifiables (URL citées, aucune donnée inventée).
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -651,6 +663,9 @@ export function AdminPage() {
           <span>{feedback.text}</span>
         </div>
       )}
+
+      {/* Real-time Research Console for Tomorrow's Matches */}
+      <AdminResearchConsole getIdToken={getIdToken} />
 
       {/* System Readiness Overview */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

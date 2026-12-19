@@ -5,6 +5,10 @@ import {
   type RawTeamMatch,
   type SeasonTeamStatsInput,
 } from '../engine/poisson';
+import {
+  getParisDateKey,
+  isMatchReleasedForDay,
+} from '../engine/releasePolicy';
 import type {
   CompetitionType,
   ExpertMemorySnapshot,
@@ -13,6 +17,8 @@ import type {
   LeagueLearningStat,
   LearningRecord,
   Prediction,
+  PrematchResearchDossier,
+  PrematchResearchSummary,
   Team,
   TeamBiasStat,
 } from '../types/football';
@@ -150,6 +156,17 @@ interface EspnSummaryRaw {
         team?: { id?: string; displayName?: string };
       }>;
     }>;
+  }>;
+  news?: {
+    articles?: Array<{
+      headline?: string;
+      description?: string;
+    }>;
+  };
+  pickcenter?: Array<{
+    provider?: { name?: string };
+    details?: string;
+    overUnder?: number;
   }>;
 }
 
@@ -758,17 +775,101 @@ async function computeEngineClient(
     createdByUid: 'client-expert-engine',
   });
 
-  recordClientPrediction(fixture, out.prediction);
+  const todayParis = getParisDateKey();
+  if (isMatchReleasedForDay(fixture.dateKey, todayParis, fixture.stateCategory)) {
+    recordClientPrediction(fixture, out.prediction);
+  }
   engineCache.set(fixture.id, { exp: Date.now() + 10 * 60 * 1000, out });
   return out;
 }
 
+function buildClientResearchDossier(
+  fixture: Fixture,
+  summary?: EspnSummaryRaw
+): PrematchResearchDossier {
+  const nowIso = new Date().toISOString();
+  const nextIso = new Date(Date.now() + 20 * 60 * 1000).toISOString();
+  const news = (summary?.news?.articles ?? [])
+    .slice(0, 4)
+    .map((a) => [a.headline, a.description].filter(Boolean).join(' — '))
+    .filter(Boolean);
+  const odds = (summary?.pickcenter ?? [])
+    .slice(0, 3)
+    .map((p) => {
+      const parts: string[] = [];
+      if (p.provider?.name) parts.push(p.provider.name);
+      if (p.details) parts.push(`Ligne: ${p.details}`);
+      if (typeof p.overUnder === 'number') parts.push(`O/U: ${p.overUnder}`);
+      return parts.join(' | ');
+    })
+    .filter(Boolean);
+
+  const movements: PrematchResearchDossier['movements'] = [];
+  for (const h of news.slice(0, 2)) {
+    movements.push({
+      timestamp: nowIso,
+      headline: h.slice(0, 220),
+      category: 'actualité',
+      sourceTitle: 'Flux officiel ESPN',
+    });
+  }
+  for (const o of odds.slice(0, 2)) {
+    movements.push({
+      timestamp: nowIso,
+      headline: `Ligne marché relevée : ${o}`,
+      category: 'marché',
+      sourceTitle: 'Flux officiel ESPN',
+    });
+  }
+  if (movements.length === 0) {
+    movements.push({
+      timestamp: nowIso,
+      headline:
+        "Veille active avant le jour J : aucun verdict ni probabilité n'est publié avant le jour du match.",
+      category: 'veille',
+    });
+  }
+
+  return {
+    fixtureId: fixture.id,
+    dateKey: fixture.dateKey,
+    homeTeamName: fixture.homeTeamName,
+    awayTeamName: fixture.awayTeamName,
+    competitionName: fixture.competitionName,
+    status: news.length > 0 || odds.length > 0 ? 'actualisé' : 'surveillance',
+    scanCount: news.length > 0 || odds.length > 0 ? 1 : 0,
+    lastRefreshedAt: nowIso,
+    nextRefreshAt: nextIso,
+    sourcesCheckedCount: news.length > 0 || odds.length > 0 ? 1 : 0,
+    sources: [],
+    clubNewsSummary:
+      news.length > 0
+        ? news.join(' · ')
+        : "Aucune annonce de dernière minute publiée sur le flux ESPN pour le moment. La veille continue jusqu'au jour J.",
+    injuriesAndAbsences:
+      "Surveillance des blessures et groupes convoqués en cours jusqu'au jour J.",
+    controversiesWatch: 'Aucune polémique confirmée détectée à ce stade.',
+    publicConsensusSummary:
+      odds.length > 0
+        ? `Repères marché observés sur ESPN : ${odds.join(' ; ')}. Aucun verdict final avant le jour J.`
+        : "Le verdict final et les tendances publiques consolidées sont verrouillés jusqu'au jour J.",
+    marketMovementLines: odds,
+    movements,
+    modelUsed: 'veille-espn',
+  };
+}
+
 export async function fetchEspnClientCalendar(dateKey: string): Promise<{
   dateKey: string;
+  todayParis: string;
+  isFutureDay: boolean;
   fixtures: Fixture[];
   predictions: Prediction[];
   dayCounts: Record<string, number>;
+  researchByFixture: Record<string, PrematchResearchDossier>;
+  researchSummary: PrematchResearchSummary;
 }> {
+  const todayParis = getParisDateKey();
   const stripDates = [-2, -1, 0, 1, 2, 3, 4].map((d) =>
     shiftDateKey(dateKey, d)
   );
@@ -786,14 +887,26 @@ export async function fetchEspnClientCalendar(dateKey: string): Promise<{
     if (r.dk === dateKey) activeFixtures = r.list;
   }
 
-  // Concurrency-capped prediction computation
   const predictions: Prediction[] = [];
+  const researchByFixture: Record<string, PrematchResearchDossier> = {};
   const enriched = [...activeFixtures];
+  const releasedIndices: number[] = [];
+
+  activeFixtures.forEach((f, i) => {
+    if (isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)) {
+      releasedIndices.push(i);
+    } else {
+      researchByFixture[f.id] = buildClientResearchDossier(f);
+      enriched[i] = { ...f, hasPrediction: false, hasAnalysis: false };
+    }
+  });
+
+  // Compute Poisson predictions strictly for D-day / past / live / finished matches
   const limit = 5;
-  let idx = 0;
+  let pos = 0;
   const worker = async () => {
-    while (idx < activeFixtures.length) {
-      const i = idx++;
+    while (pos < releasedIndices.length) {
+      const i = releasedIndices[pos++];
       const f = activeFixtures[i];
       const meta = LEAGUE_BY_COMP.get(f.competitionId);
       if (!meta) continue;
@@ -810,18 +923,47 @@ export async function fetchEspnClientCalendar(dateKey: string): Promise<{
     }
   };
   await Promise.all(
-    Array.from({ length: Math.min(limit, activeFixtures.length) }, () => worker())
+    Array.from({ length: Math.min(limit, releasedIndices.length) }, () => worker())
   );
 
-  return { dateKey, fixtures: enriched, predictions, dayCounts };
+  const tomorrowKey = shiftDateKey(todayParis, 1);
+  const tomorrowList = results.find((r) => r.dk === tomorrowKey)?.list ?? [];
+  const activeByDate: Record<string, number> = {};
+  for (const r of results) {
+    if (r.dk > todayParis && r.list.length > 0) {
+      activeByDate[r.dk] = r.list.length;
+    }
+  }
+  const researchSummary: PrematchResearchSummary = {
+    updatedAt: new Date().toISOString(),
+    lastCycleAt: new Date().toISOString(),
+    upcomingTrackedCount:
+      Object.values(activeByDate).reduce((a, b) => a + b, 0) || tomorrowList.length,
+    totalScansCompleted: 0,
+    totalSourcesIndexed: 0,
+    totalMovementsLogged: 0,
+    activeByDate,
+    recentMovements: [],
+  };
+
+  return {
+    dateKey,
+    todayParis,
+    isFutureDay: dateKey > todayParis,
+    fixtures: enriched,
+    predictions,
+    dayCounts,
+    researchByFixture,
+    researchSummary,
+  };
 }
 
 export async function fetchEspnClientMatchDetail(idOrSlug: string) {
   let entry = fixtureIndex.get(idOrSlug);
+  const todayParis = getParisDateKey();
   if (!entry) {
-    const today = toParisDateKey(new Date().toISOString());
-    for (const delta of [0, 1, -1, 2, 3]) {
-      await fetchDateFixtures(shiftDateKey(today, delta));
+    for (const delta of [0, 1, -1, 2, 3, 4]) {
+      await fetchDateFixtures(shiftDateKey(todayParis, delta));
       entry = fixtureIndex.get(idOrSlug);
       if (entry) break;
     }
@@ -830,14 +972,54 @@ export async function fetchEspnClientMatchDetail(idOrSlug: string) {
 
   const { fixture, espnSlug } = entry;
   const meta = LEAGUE_BY_COMP.get(fixture.competitionId);
+  const homeApiId = Number(fixture.homeTeamId.match(/(\d+)$/)?.[1]) || 0;
+  const awayApiId = Number(fixture.awayTeamId.match(/(\d+)$/)?.[1]) || 0;
+  const released = isMatchReleasedForDay(
+    fixture.dateKey,
+    todayParis,
+    fixture.stateCategory
+  );
+
+  // STRICT D-DAY EMBARGO: Never expose prediction or probabilities for future matches!
+  if (!released) {
+    const [standings, summary] = await Promise.all([
+      meta ? fetchStandingsMap(meta) : Promise.resolve(new Map()),
+      fetchJson<EspnSummaryRaw>(
+        `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/summary?event=${fixture.apiFixtureId}`
+      ).catch(() => undefined),
+    ]);
+    return {
+      embargoed: true,
+      todayParis,
+      releaseDateKey: fixture.dateKey,
+      fixture: {
+        ...fixture,
+        hasPrediction: false,
+        hasAnalysis: false,
+      },
+      homeTeam: standings.get(homeApiId)?.team ?? null,
+      awayTeam: standings.get(awayApiId)?.team ?? null,
+      homeForm: null,
+      awayForm: null,
+      h2h: null,
+      matchStats: null,
+      prediction: null,
+      aiAnalysis: null,
+      prematchResearch: buildClientResearchDossier(fixture, summary),
+      result: null,
+      audit: null,
+    };
+  }
+
   const [engine, standings] = await Promise.all([
     computeEngineClient(fixture, espnSlug),
     meta ? fetchStandingsMap(meta) : Promise.resolve(new Map()),
   ]);
-  const homeApiId = Number(fixture.homeTeamId.match(/(\d+)$/)?.[1]) || 0;
-  const awayApiId = Number(fixture.awayTeamId.match(/(\d+)$/)?.[1]) || 0;
 
   return {
+    embargoed: false,
+    todayParis,
+    releaseDateKey: fixture.dateKey,
     fixture: {
       ...fixture,
       hasPrediction: engine.prediction.status === 'published',
@@ -850,6 +1032,7 @@ export async function fetchEspnClientMatchDetail(idOrSlug: string) {
     matchStats: engine.matchStats,
     prediction: engine.prediction,
     aiAnalysis: null,
+    prematchResearch: null,
     result: null,
     audit: null,
   };

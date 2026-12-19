@@ -22,11 +22,16 @@ import {
 } from './server/apiFootball';
 import {
   generateOrGetPublicAiAnalysis,
+  getAdminResearchConsoleState,
+  getAdminResearchMatches,
+  getPrematchResearchSummary,
   getPublicCalendarData,
   getPublicMatchDetail,
+  refreshPublicMatchResearch,
   runBackgroundLearningCycle,
 } from './server/espnPublic';
 import { getPublicLearningSnapshot } from './server/expertLearning';
+import { getParisDateKey, shiftDateKey } from './src/engine/releasePolicy';
 import { generateMatchAiReport } from './server/geminiAnalyst';
 import { computeMatchPrediction } from './src/engine/poisson';
 import { evaluateFixturePrediction } from './src/engine/verification';
@@ -180,7 +185,7 @@ function startServerScheduler() {
       const result = await runBackgroundLearningCycle();
       schedulerState.lastRunAt = new Date().toISOString();
       schedulerState.lastStatus = 'success';
-      schedulerState.lastMessage = `Cycle Expert 24/7 : ${result.fixturesScanned} matchs analysés, ${result.verifiedCount} résultat(s) vérifié(s).`;
+      schedulerState.lastMessage = `Cycle Expert 24/7 : ${result.fixturesScanned} matchs suivis, ${result.researchedCount} veille(s) actualisée(s), ${result.verifiedCount} résultat(s) vérifié(s).`;
     } catch {
       // Quiet retry on next cycle
     } finally {
@@ -193,7 +198,7 @@ function startServerScheduler() {
   }, 4000);
   setInterval(() => {
     void runLearningTick();
-  }, 30 * 60 * 1000);
+  }, 10 * 60 * 1000);
 }
 
 async function createAppServer() {
@@ -290,7 +295,41 @@ async function createAppServer() {
     }
   });
 
-  // Public on-demand Gemini narrative report for a verified real match (server-side key only)
+  // Public 24/7 pre-match live research summary (upcoming embargoed matches under surveillance)
+  app.get('/api/public/research-summary', (_req, res) => {
+    try {
+      res.json(getPrematchResearchSummary(getParisDateKey()));
+    } catch (err) {
+      res.status(500).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Impossible de lire le résumé de veille avant-match.',
+      });
+    }
+  });
+
+  // Public on-demand refresh for a single upcoming match's factual research dossier (with cooldown)
+  app.post('/api/public/research', async (req, res) => {
+    try {
+      const { fixtureId } = req.body as { fixtureId?: string };
+      if (!fixtureId || !/^[a-zA-Z0-9\-_]+$/.test(fixtureId)) {
+        res.status(400).json({ error: 'Identifiant de rencontre invalide.' });
+        return;
+      }
+      const dossier = await refreshPublicMatchResearch(fixtureId);
+      res.json({ dossier });
+    } catch (err) {
+      res.status(502).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : "Impossible d'actualiser la veille en direct pour ce match.",
+      });
+    }
+  });
+
+  // Public on-demand Gemini narrative report for a verified real D-day match (server-side key only)
   app.post('/api/public/analyze', async (req, res) => {
     try {
       const { fixtureId } = req.body as { fixtureId?: string };
@@ -301,12 +340,12 @@ async function createAppServer() {
       const aiAnalysis = await generateOrGetPublicAiAnalysis(fixtureId);
       res.json({ aiAnalysis });
     } catch (err) {
-      res.status(502).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Impossible de générer le rapport Expert pour ce match.',
-      });
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Impossible de générer le rapport Expert pour ce match.';
+      const status = msg.includes('Verrou Jour J actif') ? 403 : 502;
+      res.status(status).json({ error: msg });
     }
   });
 
@@ -318,6 +357,147 @@ async function createAppServer() {
       scheduler: schedulerState,
       authorizedAdmins: Array.from(readAllowedAdminEmails()),
     });
+  });
+
+  // Admin: real-time pre-match research console (all matches for date, live in-flight, logs, exact stack status)
+  app.get('/api/admin/research-console', requireAdminToken, async (req, res) => {
+    try {
+      const todayParis = getParisDateKey();
+      const tomorrowParis = shiftDateKey(todayParis, 1);
+      const rawDate = typeof req.query.date === 'string' ? req.query.date.trim() : '';
+      const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : tomorrowParis;
+
+      const [matches, state] = await Promise.all([
+        getAdminResearchMatches(dateKey),
+        Promise.resolve(getAdminResearchConsoleState()),
+      ]);
+
+      const { geminiHealth } = state;
+      const techStack = [
+        {
+          name: 'Flux officiel ESPN (Temps réel)',
+          endpointOrModel: 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/{league}/summary',
+          role: 'Calendrier réel, classements officiels, dépêches clubs et lignes marché DraftKings (pickcenter).',
+          status: 'active' as const,
+          note: 'Aucune clé requise · lectures HTTP directes vérifiées en temps réel.',
+        },
+        {
+          name: 'Google Gemini + Google Search Grounding',
+          endpointOrModel: geminiHealth.model,
+          role: 'Recherche multi-sources sur le web (conférences de presse, blessures, polémiques, mentions médias avec URL vérifiables).',
+          status: !geminiHealth.configured
+            ? ('missing' as const)
+            : geminiHealth.status === 'ok' || geminiHealth.status === 'unknown'
+              ? ('active' as const)
+              : ('degraded' as const),
+          note:
+            geminiHealth.status === 'quota_exceeded'
+              ? `Quota dépassé (HTTP 429) — bascule transparente sur ESPN seul jusqu'à réinitialisation.`
+              : geminiHealth.status === 'error'
+                ? geminiHealth.lastErrorMessage || 'Erreur temporaire détectée.'
+                : geminiHealth.configured
+                  ? 'Clé serveur GEMINI_API_KEY configurée · citations URL vérifiables uniquement.'
+                  : 'Clé GEMINI_API_KEY non configurée dans les secrets serveur.',
+        },
+        {
+          name: 'Moteur mathématique Poisson & Auto-calibration',
+          endpointOrModel: 'src/engine/poisson.ts (server-side)',
+          role: 'Calculs probabilistes 1X2, Double Chance, DNB, totaux buts. Strictement verrouillés jusqu’à 00h00 (Paris) le Jour J.',
+          status: 'active' as const,
+          note: 'Aucune prédiction émise avant le Jour J · mémoire vérifiée après match.',
+        },
+        {
+          name: 'Planificateur serveur 24/7',
+          endpointOrModel: 'Intervalle automatique : 10 min',
+          role: 'Rotation continue sur tous les matchs de demain (priorité aux matchs non scannés ou les plus anciens).',
+          status: 'active' as const,
+          note: schedulerState.lastMessage,
+        },
+      ];
+
+      res.json({
+        dateKey,
+        todayParis,
+        tomorrowParis,
+        serverTimeIso: new Date().toISOString(),
+        techStack,
+        geminiHealth,
+        scheduler: {
+          ...schedulerState,
+          intervalMinutes: 10,
+        },
+        inFlight: state.inFlight,
+        matches,
+        executionLogs: state.executionLogs,
+      });
+    } catch (err) {
+      res.status(502).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Impossible de charger la console de recherche temps réel.',
+      });
+    }
+  });
+
+  // Admin: trigger an immediate real-time scan on a single match or a batch of tomorrow's matches
+  app.post('/api/admin/research-refresh', requireAdminToken, async (req, res) => {
+    try {
+      const { fixtureId, dateKey, mode = 'single', forceGemini = false } = req.body as {
+        fixtureId?: string;
+        dateKey?: string;
+        mode?: 'single' | 'batch';
+        forceGemini?: boolean;
+      };
+
+      if (mode === 'single') {
+        if (!fixtureId || !/^[a-zA-Z0-9\-_]+$/.test(fixtureId)) {
+          res.status(400).json({ error: 'Identifiant de match invalide.' });
+          return;
+        }
+        const dossier = await refreshPublicMatchResearch(fixtureId, {
+          bypassCooldown: true,
+          forceGemini: Boolean(forceGemini),
+        });
+        res.json({ scannedCount: 1, dossiers: [dossier] });
+        return;
+      }
+
+      const targetDate =
+        typeof dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)
+          ? dateKey
+          : shiftDateKey(getParisDateKey(), 1);
+      const matches = await getAdminResearchMatches(targetDate);
+      const targets = [...matches]
+        .filter((m) => m.fixture.stateCategory === 'scheduled')
+        .sort((a, b) => {
+          const sa = a.dossier?.scanCount ?? 0;
+          const sb = b.dossier?.scanCount ?? 0;
+          if (sa !== sb) return sa - sb;
+          return (a.dossier?.lastRefreshedAt ?? '').localeCompare(
+            b.dossier?.lastRefreshedAt ?? ''
+          );
+        })
+        .slice(0, 6);
+
+      const dossiers = [];
+      for (const item of targets) {
+        const d = await refreshPublicMatchResearch(item.fixture.id, {
+          bypassCooldown: true,
+          forceGemini: false,
+        });
+        dossiers.push(d);
+      }
+
+      res.json({ scannedCount: dossiers.length, dossiers });
+    } catch (err) {
+      res.status(502).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : "Échec du lancement de la veille en direct.",
+      });
+    }
   });
 
   app.post('/api/admin/provider-config', requireAdminToken, async (req, res) => {

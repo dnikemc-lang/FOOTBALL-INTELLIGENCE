@@ -12,6 +12,7 @@ export interface LiveMatchContext {
   espnNews?: string[];
   espnOddsSummary?: string[];
   pastLessons?: string[];
+  prematchNotes?: string[];
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -176,6 +177,7 @@ export async function generateMatchAiReport(
     },
     espnLiveNews: context.espnNews ?? [],
     espnOdds: context.espnOddsSummary ?? [],
+    prematchWatchDossier: context.prematchNotes ?? [],
     pastMemoryLessons: context.pastLessons ?? [],
   };
 

@@ -19,6 +19,10 @@ import {
   fetchEspnClientMatchDetail,
   getClientLearningSnapshot,
 } from './espnClientFallback';
+import {
+  getParisDateKey,
+  isMatchReleasedForDay,
+} from '../engine/releasePolicy';
 import type {
   AdminUser,
   AiAnalysis,
@@ -30,6 +34,8 @@ import type {
   MatchStatistics,
   Prediction,
   PredictionAudit,
+  PrematchResearchDossier,
+  PrematchResearchSummary,
   SynchronizationLog,
   SystemSettings,
   Team,
@@ -38,9 +44,13 @@ import type {
 
 export interface PublicCalendarResponse {
   dateKey: string;
+  todayParis?: string;
+  isFutureDay?: boolean;
   fixtures: Fixture[];
   predictions: Prediction[];
   dayCounts: Record<string, number>;
+  researchByFixture?: Record<string, PrematchResearchDossier>;
+  researchSummary?: PrematchResearchSummary;
 }
 
 const PUBLIC_API_BASE = (
@@ -121,6 +131,50 @@ export async function fetchExpertMemory(): Promise<ExpertMemorySnapshot> {
     }
   }
   return getClientLearningSnapshot();
+}
+
+export async function fetchResearchSummary(): Promise<PrematchResearchSummary | null> {
+  if (relativeApiUnavailable) return null;
+  try {
+    const res = await fetch(resolvePublicApiUrl('/api/public/research-summary'));
+    if (res.ok && isJsonResponse(res)) {
+      return (await res.json()) as PrematchResearchSummary;
+    }
+    markApiUnavailableIfMissing(res);
+  } catch {
+    if (!PUBLIC_API_BASE) relativeApiUnavailable = true;
+  }
+  return null;
+}
+
+export async function refreshMatchResearchApi(
+  fixtureId: string
+): Promise<PrematchResearchDossier> {
+  if (relativeApiUnavailable) {
+    throw new Error(
+      "L'actualisation web en direct multi-sources nécessite le serveur actif. La veille ESPN reste disponible automatiquement."
+    );
+  }
+  const res = await fetch(resolvePublicApiUrl('/api/public/research'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fixtureId }),
+  });
+  if (!isJsonResponse(res)) {
+    throw new Error(
+      "L'actualisation web en direct nécessite le serveur actif."
+    );
+  }
+  const data = (await res.json()) as {
+    dossier?: PrematchResearchDossier;
+    error?: string;
+  };
+  if (!res.ok || !data.dossier) {
+    throw new Error(
+      data.error || "Impossible d'actualiser la veille en direct."
+    );
+  }
+  return data.dossier;
 }
 
 export interface PublicDashboardBundle {
@@ -256,6 +310,9 @@ export async function fetchCompetitionTeams(
 }
 
 export interface MatchDetailBundle {
+  embargoed?: boolean;
+  todayParis?: string;
+  releaseDateKey?: string;
   fixture: Fixture | null;
   homeTeam: Team | null;
   awayTeam: Team | null;
@@ -265,6 +322,7 @@ export interface MatchDetailBundle {
   matchStats: MatchStatistics | null;
   prediction: Prediction | null;
   aiAnalysis: AiAnalysis | null;
+  prematchResearch?: PrematchResearchDossier | null;
   result: MatchResult | null;
   audit: PredictionAudit | null;
 }
@@ -376,7 +434,31 @@ export async function fetchMatchDetailBundle(
   const homeTeam = homeTeamScoped ?? homeTeamLegacy;
   const awayTeam = awayTeamScoped ?? awayTeamLegacy;
 
+  const todayParis = getParisDateKey();
+  if (!isMatchReleasedForDay(fixture.dateKey, todayParis, fixture.stateCategory)) {
+    return {
+      embargoed: true,
+      todayParis,
+      releaseDateKey: fixture.dateKey,
+      fixture: { ...fixture, hasPrediction: false, hasAnalysis: false },
+      homeTeam,
+      awayTeam,
+      homeForm: null,
+      awayForm: null,
+      h2h: null,
+      matchStats: null,
+      prediction: null,
+      aiAnalysis: null,
+      prematchResearch: null,
+      result: null,
+      audit: null,
+    };
+  }
+
   return {
+    embargoed: false,
+    todayParis,
+    releaseDateKey: fixture.dateKey,
     fixture,
     homeTeam,
     awayTeam,
@@ -386,6 +468,7 @@ export async function fetchMatchDetailBundle(
     matchStats,
     prediction,
     aiAnalysis,
+    prematchResearch: null,
     result,
     audit,
   };

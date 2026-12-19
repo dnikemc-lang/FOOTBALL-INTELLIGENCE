@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/competitions', label: 'Compétitions', end: false },
   { to: '/performance', label: 'Performance Expert', end: false },
   { to: '/historique', label: 'Historique', end: false },
+  { to: '/admin', label: 'Admin', end: false },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -122,6 +123,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link to="/historique" className="hover:text-white transition-colors">
                 Historique
               </Link>
+              <Link to="/admin" className="hover:text-amber-300 transition-colors">
+                Console Admin
+              </Link>
             </div>
           </div>
 
@@ -132,7 +136,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="font-mono text-slate-500 shrink-0">
               Mise à jour :{' '}
               {lastLoadedAt
-                ? new Date(lastLoadedAt).toLocaleString('fr-FR')
+                ? new Date(lastLoadedAt).toLocaleString('fr-FR', {
+                    timeZone: 'Europe/Paris',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
                 : 'En attente'}
             </p>
           </div>

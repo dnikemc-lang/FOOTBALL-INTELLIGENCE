@@ -6,10 +6,13 @@ import {
   BrainCircuit,
   Calendar,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Flame,
   Lock,
   Newspaper,
+  Radar,
+  RefreshCw,
   Scale,
   ShieldAlert,
   ShieldCheck,
@@ -29,11 +32,18 @@ import {
 import {
   fetchMatchDetailBundle,
   isStaticApiUnavailable,
+  refreshMatchResearchApi,
   resolvePublicApiUrl,
   type MatchDetailBundle,
 } from '../services/firestoreData';
 import { TeamCrest } from '../components/TeamCrest';
 import { INSUFFICIENT_DATA_MESSAGE } from '../engine/poisson';
+import {
+  formatFrenchReleaseDate,
+  getCountdownToReleaseParis,
+  getParisDateKey,
+  isMatchReleasedForDay,
+} from '../engine/releasePolicy';
 import type { ExpertRiskLevel } from '../types/football';
 
 function riskTone(level: ExpertRiskLevel): string {
@@ -56,6 +66,8 @@ export function MatchDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [researchBusy, setResearchBusy] = useState(false);
+  const [researchError, setResearchError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -139,6 +151,26 @@ export function MatchDetailPage() {
     }
   };
 
+  const handleRefreshResearch = async () => {
+    if (!bundle?.fixture) return;
+    setResearchBusy(true);
+    setResearchError(null);
+    try {
+      const dossier = await refreshMatchResearchApi(bundle.fixture.id);
+      setBundle((prev) =>
+        prev ? { ...prev, prematchResearch: dossier } : prev
+      );
+    } catch (err) {
+      setResearchError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d'actualiser la veille en direct."
+      );
+    } finally {
+      setResearchBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -183,7 +215,12 @@ export function MatchDetailPage() {
     audit,
   } = bundle;
 
-  const verdict = prediction?.expertVerdict;
+  const todayParis = bundle.todayParis || getParisDateKey();
+  const isEmbargoed =
+    Boolean(bundle.embargoed) ||
+    !isMatchReleasedForDay(fixture.dateKey, todayParis, fixture.stateCategory);
+  const dossier = bundle.prematchResearch ?? null;
+  const verdict = isEmbargoed ? undefined : prediction?.expertVerdict;
 
   const hasOfficialScore =
     fixture.goalsHome !== null &&
@@ -251,7 +288,14 @@ export function MatchDetailPage() {
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 font-mono tabular-nums">
               <Calendar className="w-3.5 h-3.5" />
-              {new Date(fixture.kickoffIso).toLocaleString('fr-FR')}
+              {new Date(fixture.kickoffIso).toLocaleString('fr-FR', {
+                timeZone: 'Europe/Paris',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
             </span>
             {fixture.venue && (
               <>
@@ -262,18 +306,27 @@ export function MatchDetailPage() {
           </div>
 
           <div className="font-mono text-xs">
-            Fiabilité :{' '}
-            <strong
-              className={
-                matchStats?.dataReliability === 'HIGH'
-                  ? 'text-emerald-400'
-                  : matchStats?.dataReliability === 'MEDIUM'
-                    ? 'text-sky-400'
-                    : 'text-amber-400'
-              }
-            >
-              {matchStats?.dataReliability ?? 'NON ANALYSÉ'}
-            </strong>
+            {isEmbargoed ? (
+              <span className="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
+                <Lock className="w-3.5 h-3.5" />
+                Verrou Jour J
+              </span>
+            ) : (
+              <>
+                Fiabilité :{' '}
+                <strong
+                  className={
+                    matchStats?.dataReliability === 'HIGH'
+                      ? 'text-emerald-400'
+                      : matchStats?.dataReliability === 'MEDIUM'
+                        ? 'text-sky-400'
+                        : 'text-amber-400'
+                  }
+                >
+                  {matchStats?.dataReliability ?? 'NON ANALYSÉ'}
+                </strong>
+              </>
+            )}
           </div>
         </div>
 
@@ -295,7 +348,17 @@ export function MatchDetailPage() {
 
           <div className="flex flex-col items-center justify-center text-center space-y-2">
             <span className="text-xs font-medium text-slate-400">
-              {fixture.statusLong || fixture.statusShort}
+              {fixture.stateCategory === 'live'
+                ? fixture.elapsed
+                  ? `En direct ${fixture.elapsed}'`
+                  : 'En direct'
+                : fixture.stateCategory === 'finished'
+                  ? 'Terminé'
+                  : fixture.stateCategory === 'postponed'
+                    ? 'Reporté'
+                    : fixture.stateCategory === 'cancelled'
+                      ? 'Annulé'
+                      : 'À venir'}
             </span>
             <div className="px-6 py-3 rounded-xl bg-[#080D18] border border-slate-800 font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums">
               {hasOfficialScore
@@ -334,8 +397,262 @@ export function MatchDetailPage() {
         </div>
       </section>
 
-      {/* No Prediction / Insufficient Data */}
-      {!prediction ? (
+      {/* STRICT D-DAY EMBARGO: Show Live 24/7 Pre-Match Research Dossier instead of ANY prediction */}
+      {isEmbargoed ? (
+        <section
+          aria-label="Dossier de veille avant-match et verrou Jour J"
+          className="space-y-5"
+        >
+          <div className="rounded-xl border border-amber-500/45 bg-gradient-to-br from-[#1A160B] via-[#101521] to-[#080D18] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800/80 pb-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-lg bg-amber-500/15 border border-amber-500/45 flex items-center justify-center shrink-0">
+                  <Radar className="w-5 h-5 text-amber-400 animate-pulse" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                    Verrou Jour J actif · Prédiction non publiée
+                  </p>
+                  <h2 className="font-display text-lg sm:text-2xl font-bold text-white mt-0.5">
+                    Recherches IA en cours avant le match
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed max-w-2xl">
+                    Aucun verdict ni probabilité n&apos;est affiché avant le{' '}
+                    <strong className="text-amber-300">
+                      {formatFrenchReleaseDate(fixture.dateKey)}
+                    </strong>{' '}
+                    à 00h00 (Paris). Notre système fouille l&apos;actualité en temps réel 24/7 jusqu&apos;au jour J afin d&apos;intégrer les annonces de dernière minute.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-2.5 shrink-0">
+                <div className="px-3.5 py-2 rounded-lg bg-[#080D18] border border-amber-500/40">
+                  <p className="text-[10px] text-slate-400 inline-flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-amber-400" />
+                    Déverrouillage Jour J
+                  </p>
+                  <p className="font-mono text-sm font-bold text-amber-300 tabular-nums mt-0.5">
+                    {getCountdownToReleaseParis(fixture.dateKey).label}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshResearch()}
+                  disabled={researchBusy}
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${researchBusy ? 'animate-spin' : ''}`}
+                  />
+                  {researchBusy
+                    ? 'Recherche web en cours...'
+                    : 'Actualiser la veille'}
+                </button>
+              </div>
+            </div>
+
+            {researchError && (
+              <p className="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/35 rounded-lg px-3 py-2">
+                {researchError}
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-lg bg-[#080D18] border border-slate-800 p-3">
+                <p className="text-[11px] text-slate-400">Statut</p>
+                <p className="text-xs sm:text-sm font-semibold text-amber-300 mt-0.5">
+                  En veille active
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#080D18] border border-slate-800 p-3">
+                <p className="text-[11px] text-slate-400">Rafraîchissements</p>
+                <p className="font-mono text-lg font-bold text-white tabular-nums mt-0.5">
+                  {dossier?.scanCount ?? 0}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#080D18] border border-slate-800 p-3">
+                <p className="text-[11px] text-slate-400">Sources web vérifiées</p>
+                <p className="font-mono text-lg font-bold text-sky-400 tabular-nums mt-0.5">
+                  {dossier?.sourcesCheckedCount ?? 0}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#080D18] border border-slate-800 p-3">
+                <p className="text-[11px] text-slate-400">Dernière mise à jour</p>
+                <p className="font-mono text-xs sm:text-sm font-semibold text-emerald-400 mt-1 tabular-nums">
+                  {dossier?.lastRefreshedAt
+                    ? new Date(dossier.lastRefreshedAt).toLocaleTimeString('fr-FR', {
+                        timeZone: 'Europe/Paris',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : 'En attente'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Factual Live Research Grid (ZERO verdict before D-day) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-[#0F172A] border border-slate-800 p-4 sm:p-5 space-y-2">
+              <h3 className="text-xs font-semibold text-sky-400 flex items-center gap-1.5">
+                <Newspaper className="w-4 h-4" />
+                Actualités clubs &amp; dernières annonces
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {dossier?.clubNewsSummary ??
+                  "Surveillance continue des conférences de presse, déclarations d'entraîneurs et communiqués officiels."}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#0F172A] border border-slate-800 p-4 sm:p-5 space-y-2">
+              <h3 className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                <Users className="w-4 h-4" />
+                Joueurs clés, blessures &amp; incertitudes
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {dossier?.injuriesAndAbsences ??
+                  'Veille active sur les absences confirmées, retours et joueurs incertains.'}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#0F172A] border border-amber-500/30 p-4 sm:p-5 space-y-2">
+              <h3 className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                <ShieldAlert className="w-4 h-4" />
+                Polémiques &amp; coulisses surveillées
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {dossier?.controversiesWatch ??
+                  'Aucune polémique confirmée détectée à ce stade.'}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#0F172A] border border-sky-500/30 p-4 sm:p-5 space-y-2.5">
+              <h3 className="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
+                <Scale className="w-4 h-4" />
+                Tendances des sources publiques &amp; marché
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {dossier?.publicConsensusSummary ??
+                  "Collecte des analyses publiques en cours. Aucun verdict final n'est publié avant le jour J."}
+              </p>
+              {dossier?.marketMovementLines &&
+                dossier.marketMovementLines.length > 0 && (
+                  <ul className="space-y-1 text-xs font-mono text-sky-200/90 pt-1 border-t border-slate-800/80">
+                    {dossier.marketMovementLines.map((line, i) => (
+                      <li key={i}>· {line}</li>
+                    ))}
+                  </ul>
+                )}
+              {dossier?.sourceMentions &&
+                dossier.sourceMentions.homeCount +
+                  dossier.sourceMentions.drawCount +
+                  dossier.sourceMentions.awayCount >
+                  0 && (
+                  <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                    <div className="flex flex-wrap justify-between text-[11px] font-mono text-slate-300 gap-2">
+                      <span>
+                        {fixture.homeTeamName} : {dossier.sourceMentions.homeCount} source(s)
+                      </span>
+                      <span>
+                        Équilibré / nul : {dossier.sourceMentions.drawCount}
+                      </span>
+                      <span>
+                        {fixture.awayTeamName} : {dossier.sourceMentions.awayCount} source(s)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      {dossier.sourceMentions.note}
+                    </p>
+                  </div>
+                )}
+            </div>
+          </div>
+
+          {/* Movement & Refresh Timeline */}
+          <div className="rounded-xl bg-[#0F172A] border border-slate-800 p-4 sm:p-5 space-y-3">
+            <h3 className="font-display text-sm font-bold text-white flex items-center gap-2">
+              <Radar className="w-4 h-4 text-amber-400" />
+              Journal des mouvements &amp; actualisations en direct
+            </h3>
+            <ul className="space-y-2">
+              {(dossier?.movements ?? []).length === 0 ? (
+                <li className="text-xs text-slate-400">
+                  Dossier initialisé en veille continue. Les prochains rafraîchissements apparaîtront ici avec leur horodatage.
+                </li>
+              ) : (
+                dossier!.movements.map((mv, idx) => (
+                  <li
+                    key={idx}
+                    className="rounded-lg bg-[#080D18] border border-slate-800/80 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="inline-block mr-2 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono uppercase text-amber-300">
+                        {mv.category}
+                      </span>
+                      <span className="text-slate-200">{mv.headline}</span>
+                      {mv.sourceUrl && (
+                        <a
+                          href={mv.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-2 inline-flex items-center gap-1 text-sky-400 hover:text-sky-300"
+                        >
+                          Source <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                    <span className="font-mono text-[10px] text-slate-400 shrink-0 whitespace-nowrap">
+                      {new Date(mv.timestamp).toLocaleString('fr-FR', {
+                        timeZone: 'Europe/Paris',
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+
+          {/* Grounded Citations */}
+          {dossier && dossier.sources.length > 0 && (
+            <div className="rounded-xl bg-[#0F172A] border border-slate-800 p-4 sm:p-5 space-y-2.5">
+              <h3 className="text-xs font-semibold text-slate-300">
+                Sources web publiques consultées ({dossier.sources.length})
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {dossier.sources.map((src, i) => (
+                  <a
+                    key={i}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#080D18] border border-slate-800 hover:border-sky-500/50 text-[11px] text-sky-300 max-w-full truncate"
+                  >
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{src.title || src.url}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-lg border border-slate-800 bg-[#080D18]/80 px-4 py-3 text-xs text-slate-400 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              Conformément à notre discipline d&apos;analyse experte, aucun pronostic final, probabilité 1X2 ni option combiné n&apos;est divulgué avant le jour J. Revenez le{' '}
+              <strong className="text-slate-200">
+                {formatFrenchReleaseDate(fixture.dateKey)}
+              </strong>{' '}
+              pour découvrir le verdict officiel.
+            </span>
+          </div>
+        </section>
+      ) : !prediction ? (
         <section className="rounded-xl border border-slate-800 bg-[#0F172A] p-8 text-center space-y-3">
           <ShieldAlert className="w-8 h-8 text-sky-400 mx-auto" />
           <h2 className="font-display text-lg font-semibold text-white">
@@ -678,7 +995,15 @@ export function MatchDetailPage() {
               </div>
               <div className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400">
                 <Lock className="w-3.5 h-3.5" />
-                Publié le {new Date(prediction.publishedAt).toLocaleString('fr-FR')}
+                Publié le{' '}
+                {new Date(prediction.publishedAt).toLocaleString('fr-FR', {
+                  timeZone: 'Europe/Paris',
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
               </div>
             </div>
 

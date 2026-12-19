@@ -1,0 +1,741 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19T04:32:21.772Z",
+  "lastCycleAt": "2026-12-19T04:32:21.772Z",
+  "dossiers": {
+    "espn-401878739": {
+      "fixtureId": "espn-401878739",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Brighton & Hove Albion",
+      "awayTeamName": "Ipswich Town",
+      "competitionName": "Premier League",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:13:17.240Z",
+      "nextRefreshAt": "2026-12-19T04:33:17.240Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Will Nusa end up at Arsenal or PSG? — The FC TV crew react to Antonio Nusa being linked to Arsenal and Paris Saint Germain in the January transfer window. · Transfer rumors, news: Spurs could move for former Juventus striker Vlahovic — Tottenham Hotspur are considering a deal for Dusan Vlahovic, who now plies his trade in Turkiye. Transfer Talk has the latest. · 'Irritated' Thomas Frank brings receipts to rant about Palace fixture congestion — Crystal Palace boss Thomas Frank said he was \"irritated and angry\" in a sarcastic rant against fixture congestion following his side's progress in the Carabao Cup. · Gary O'Neil: Ipswich are 'together and united' despite taunts from own fans — Gary O'Neil has insisted Ipswich are \"together and united\" despite heightened speculation over his future this week.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: BHA -330 | O/U: 3.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: BHA -330 | O/U: 3.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:13:17.240Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: BHA -330 | O/U: 3.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:13:17.240Z",
+          "headline": "Actualisation ESPN effectuée. Recherche web momentanément ralentie : nouvelle tentative automatique planifiée.",
+          "category": "veille"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401879198": {
+      "fixtureId": "espn-401879198",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Nottingham Forest",
+      "awayTeamName": "Everton",
+      "competitionName": "Premier League",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:13:50.027Z",
+      "nextRefreshAt": "2026-12-19T04:33:50.027Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Will Nusa end up at Arsenal or PSG? — The FC TV crew react to Antonio Nusa being linked to Arsenal and Paris Saint Germain in the January transfer window. · Transfer rumors, news: Spurs could move for former Juventus striker Vlahovic — Tottenham Hotspur are considering a deal for Dusan Vlahovic, who now plies his trade in Turkiye. Transfer Talk has the latest. · 'Irritated' Thomas Frank brings receipts to rant about Palace fixture congestion — Crystal Palace boss Thomas Frank said he was \"irritated and angry\" in a sarcastic rant against fixture congestion following his side's progress in the Carabao Cup. · Gary O'Neil: Ipswich are 'together and united' despite taunts from own fans — Gary O'Neil has insisted Ipswich are \"together and united\" despite heightened speculation over his future this week.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: NFO +110 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: NFO +110 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:13:50.027Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: NFO +110 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:13:50.027Z",
+          "headline": "Actualisation ESPN effectuée. Recherche web momentanément ralentie : nouvelle tentative automatique planifiée.",
+          "category": "veille"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401878738": {
+      "fixtureId": "espn-401878738",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Sunderland",
+      "awayTeamName": "Crystal Palace",
+      "competitionName": "Premier League",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:14:22.833Z",
+      "nextRefreshAt": "2026-12-19T04:34:22.833Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Will Nusa end up at Arsenal or PSG? — The FC TV crew react to Antonio Nusa being linked to Arsenal and Paris Saint Germain in the January transfer window. · Transfer rumors, news: Spurs could move for former Juventus striker Vlahovic — Tottenham Hotspur are considering a deal for Dusan Vlahovic, who now plies his trade in Turkiye. Transfer Talk has the latest. · 'Irritated' Thomas Frank brings receipts to rant about Palace fixture congestion — Crystal Palace boss Thomas Frank said he was \"irritated and angry\" in a sarcastic rant against fixture congestion following his side's progress in the Carabao Cup. · Gary O'Neil: Ipswich are 'together and united' despite taunts from own fans — Gary O'Neil has insisted Ipswich are \"together and united\" despite heightened speculation over his future this week.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: SUN +135 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: SUN +135 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:14:22.833Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: SUN +135 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:14:22.833Z",
+          "headline": "Actualisation ESPN effectuée. Recherche web momentanément ralentie : nouvelle tentative automatique planifiée.",
+          "category": "veille"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401879204": {
+      "fixtureId": "espn-401879204",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Arsenal",
+      "awayTeamName": "Manchester United",
+      "competitionName": "Premier League",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:14:55.596Z",
+      "nextRefreshAt": "2026-12-19T04:34:55.596Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Will Nusa end up at Arsenal or PSG? — The FC TV crew react to Antonio Nusa being linked to Arsenal and Paris Saint Germain in the January transfer window. · Transfer rumors, news: Spurs could move for former Juventus striker Vlahovic — Tottenham Hotspur are considering a deal for Dusan Vlahovic, who now plies his trade in Turkiye. Transfer Talk has the latest. · 'Irritated' Thomas Frank brings receipts to rant about Palace fixture congestion — Crystal Palace boss Thomas Frank said he was \"irritated and angry\" in a sarcastic rant against fixture congestion following his side's progress in the Carabao Cup. · Gary O'Neil: Ipswich are 'together and united' despite taunts from own fans — Gary O'Neil has insisted Ipswich are \"together and united\" despite heightened speculation over his future this week.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: ARS -270 | O/U: 3.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: ARS -270 | O/U: 3.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:14:55.596Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: ARS -270 | O/U: 3.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:14:55.596Z",
+          "headline": "Actualisation ESPN effectuée. Recherche web momentanément ralentie : nouvelle tentative automatique planifiée.",
+          "category": "veille"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401882759": {
+      "fixtureId": "espn-401882759",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Rayo Vallecano",
+      "awayTeamName": "Málaga",
+      "competitionName": "La Liga",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:31:48.284Z",
+      "nextRefreshAt": "2026-12-19T04:46:48.284Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended — LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé — Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest. · Gabriel Jesus' biggest problem is Raphinha - Barcelona boss Flick — Hansi Flick said Gabriel Jesus' biggest problem is Raphinha after the former Arsenal striker took his goal tally for the season to nine with a brace in Barcelona's 3-0 Copa del Rey win over third tier Real Zaragoza on Tuesday.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: RAY -170 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: RAY -170 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:31:48.284Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: RAY -170 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:31:48.284Z",
+          "headline": "Veille officielle ESPN actualisée. Quota recherche web Gemini temporairement atteint (HTTP 429).",
+          "category": "veille"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401882764": {
+      "fixtureId": "espn-401882764",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Celta Vigo",
+      "awayTeamName": "Atlético Madrid",
+      "competitionName": "La Liga",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.220Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.220Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended — LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé — Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest. · Gabriel Jesus' biggest problem is Raphinha - Barcelona boss Flick — Hansi Flick said Gabriel Jesus' biggest problem is Raphinha after the former Arsenal striker took his goal tally for the season to nine with a brace in Barcelona's 3-0 Copa del Rey win over third tier Real Zaragoza on Tuesday.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: ATM +100 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: ATM +100 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.220Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: ATM +100 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.220Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: ATM +100 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401882766": {
+      "fixtureId": "espn-401882766",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Alavés",
+      "awayTeamName": "Elche",
+      "competitionName": "La Liga",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.314Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.314Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended — LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé — Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest. · Gabriel Jesus' biggest problem is Raphinha - Barcelona boss Flick — Hansi Flick said Gabriel Jesus' biggest problem is Raphinha after the former Arsenal striker took his goal tally for the season to nine with a brace in Barcelona's 3-0 Copa del Rey win over third tier Real Zaragoza on Tuesday.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: ALA -130 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: ALA -130 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.314Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: ALA -130 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.314Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: ALA -130 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401882761": {
+      "fixtureId": "espn-401882761",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Getafe",
+      "awayTeamName": "Levante",
+      "competitionName": "La Liga",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.403Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.403Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended — LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé — Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest. · Gabriel Jesus' biggest problem is Raphinha - Barcelona boss Flick — Hansi Flick said Gabriel Jesus' biggest problem is Raphinha after the former Arsenal striker took his goal tally for the season to nine with a brace in Barcelona's 3-0 Copa del Rey win over third tier Real Zaragoza on Tuesday.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: GET +145 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: GET +145 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.403Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: GET +145 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.403Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: GET +145 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401882763": {
+      "fixtureId": "espn-401882763",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Deportivo",
+      "awayTeamName": "Real Madrid",
+      "competitionName": "La Liga",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.496Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.496Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended — LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé — Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest. · Gabriel Jesus' biggest problem is Raphinha - Barcelona boss Flick — Hansi Flick said Gabriel Jesus' biggest problem is Raphinha after the former Arsenal striker took his goal tally for the season to nine with a brace in Barcelona's 3-0 Copa del Rey win over third tier Real Zaragoza on Tuesday.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: RMA -475 | O/U: 3.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: RMA -475 | O/U: 3.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.496Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: RMA -475 | O/U: 3.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.496Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: RMA -475 | O/U: 3.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401874836": {
+      "fixtureId": "espn-401874836",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Fiorentina",
+      "awayTeamName": "Bologna",
+      "competitionName": "Serie A",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.586Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.586Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Gattuso quips leader Lazio met 'safety' after rout of Frosinone — After unbeaten Serie A leaders Lazio demolished Frosinone 6-2 on Friday, coach Gennaro Gattuso quipped that his side has met only its preseason goal of avoiding relegation. · Amorim 'really happy' at AC Milan after 'difficult time' in career at Man United — Ruben Amorim is relishing his \"truly special\" period as AC Milan manager following a \"difficult time\" in his career at Manchester United. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Roma coach Gasperini gets 2-match ban after red card in Lazio loss — - Roma coach Gian Piero Gasperini was handed a two-match ban Tuesday following his sending-off during the derby loss to Lazio in Serie A.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: FIO +120 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: FIO +120 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.586Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: FIO +120 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.586Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: FIO +120 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401874785": {
+      "fixtureId": "espn-401874785",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Torino",
+      "awayTeamName": "Cagliari",
+      "competitionName": "Serie A",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.677Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.677Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Gattuso quips leader Lazio met 'safety' after rout of Frosinone — After unbeaten Serie A leaders Lazio demolished Frosinone 6-2 on Friday, coach Gennaro Gattuso quipped that his side has met only its preseason goal of avoiding relegation. · Amorim 'really happy' at AC Milan after 'difficult time' in career at Man United — Ruben Amorim is relishing his \"truly special\" period as AC Milan manager following a \"difficult time\" in his career at Manchester United. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Roma coach Gasperini gets 2-match ban after red card in Lazio loss — - Roma coach Gian Piero Gasperini was handed a two-match ban Tuesday following his sending-off during the derby loss to Lazio in Serie A.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: TOR -105 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: TOR -105 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.677Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: TOR -105 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.677Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: TOR -105 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    },
+    "espn-401875118": {
+      "fixtureId": "espn-401875118",
+      "dateKey": "2026-12-20",
+      "homeTeamName": "Venezia",
+      "awayTeamName": "Monza",
+      "competitionName": "Serie A",
+      "status": "actualisé",
+      "scanCount": 1,
+      "lastRefreshedAt": "2026-12-19T04:32:21.768Z",
+      "nextRefreshAt": "2026-12-19T04:47:21.768Z",
+      "sourcesCheckedCount": 0,
+      "sources": [],
+      "clubNewsSummary": "Gattuso quips leader Lazio met 'safety' after rout of Frosinone — After unbeaten Serie A leaders Lazio demolished Frosinone 6-2 on Friday, coach Gennaro Gattuso quipped that his side has met only its preseason goal of avoiding relegation. · Amorim 'really happy' at AC Milan after 'difficult time' in career at Man United — Ruben Amorim is relishing his \"truly special\" period as AC Milan manager following a \"difficult time\" in his career at Manchester United. · Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more — It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays. · Roma coach Gasperini gets 2-match ban after red card in Lazio loss — - Roma coach Gian Piero Gasperini was handed a two-match ban Tuesday following his sending-off during the derby loss to Lazio in Serie A.",
+      "injuriesAndAbsences": "Surveillance des blessures, suspensions et retours en cours.",
+      "controversiesWatch": "Aucune polémique confirmée détectée à ce stade.",
+      "publicConsensusSummary": "Repères marché observés : DraftKings | Ligne: VEN +125 | O/U: 2.5.",
+      "marketMovementLines": [
+        "DraftKings | Ligne: VEN +125 | O/U: 2.5"
+      ],
+      "movements": [
+        {
+          "timestamp": "2026-12-19T04:32:21.768Z",
+          "headline": "Mouvement de ligne marché relevé : DraftKings | Ligne: VEN +125 | O/U: 2.5",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        },
+        {
+          "timestamp": "2026-12-19T04:32:21.768Z",
+          "headline": "Veille ESPN actualisée (DraftKings | Ligne: VEN +125 | O/U: 2.5). Gemini en attente de quota.",
+          "category": "marché",
+          "sourceTitle": "Flux officiel ESPN"
+        }
+      ],
+      "modelUsed": "veille-espn"
+    }
+  },
+  "executionLogs": [
+    {
+      "id": "rlog-1797654741772-wm6h2",
+      "timestamp": "2026-12-19T04:32:21.772Z",
+      "dateKey": "2026-12-20",
+      "stage": "cycle_end",
+      "engine": "system",
+      "status": "ok",
+      "message": "Cycle veille 24/7 terminé : 8/17 match(s) de demain actualisé(s), 0 résultat(s) vérifié(s)."
+    },
+    {
+      "id": "rlog-1797654741771-3v3kr",
+      "timestamp": "2026-12-19T04:32:21.771Z",
+      "fixtureId": "espn-401875118",
+      "matchLabel": "Venezia vs Monza",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: VEN +125 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741770-cf1kv",
+      "timestamp": "2026-12-19T04:32:21.770Z",
+      "fixtureId": "espn-401875118",
+      "matchLabel": "Venezia vs Monza",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741768-f8gib",
+      "timestamp": "2026-12-19T04:32:21.768Z",
+      "fixtureId": "espn-401875118",
+      "matchLabel": "Venezia vs Monza",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 87,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741680-4qc9h",
+      "timestamp": "2026-12-19T04:32:21.680Z",
+      "fixtureId": "espn-401874785",
+      "matchLabel": "Torino vs Cagliari",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: TOR -105 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741680-c5qzj",
+      "timestamp": "2026-12-19T04:32:21.680Z",
+      "fixtureId": "espn-401874785",
+      "matchLabel": "Torino vs Cagliari",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741677-05pu8",
+      "timestamp": "2026-12-19T04:32:21.677Z",
+      "fixtureId": "espn-401874785",
+      "matchLabel": "Torino vs Cagliari",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 88,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741589-106eu",
+      "timestamp": "2026-12-19T04:32:21.589Z",
+      "fixtureId": "espn-401874836",
+      "matchLabel": "Fiorentina vs Bologna",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: FIO +120 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741588-dgnma",
+      "timestamp": "2026-12-19T04:32:21.588Z",
+      "fixtureId": "espn-401874836",
+      "matchLabel": "Fiorentina vs Bologna",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741586-i4u2n",
+      "timestamp": "2026-12-19T04:32:21.586Z",
+      "fixtureId": "espn-401874836",
+      "matchLabel": "Fiorentina vs Bologna",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 88,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741497-kjp0y",
+      "timestamp": "2026-12-19T04:32:21.497Z",
+      "fixtureId": "espn-401882763",
+      "matchLabel": "Deportivo vs Real Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: RMA -475 | O/U: 3.5"
+    },
+    {
+      "id": "rlog-1797654741497-yphu7",
+      "timestamp": "2026-12-19T04:32:21.497Z",
+      "fixtureId": "espn-401882763",
+      "matchLabel": "Deportivo vs Real Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741496-zhgh6",
+      "timestamp": "2026-12-19T04:32:21.496Z",
+      "fixtureId": "espn-401882763",
+      "matchLabel": "Deportivo vs Real Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 89,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741406-w8p51",
+      "timestamp": "2026-12-19T04:32:21.406Z",
+      "fixtureId": "espn-401882761",
+      "matchLabel": "Getafe vs Levante",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: GET +145 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741406-fjg4k",
+      "timestamp": "2026-12-19T04:32:21.406Z",
+      "fixtureId": "espn-401882761",
+      "matchLabel": "Getafe vs Levante",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741404-lv5ij",
+      "timestamp": "2026-12-19T04:32:21.404Z",
+      "fixtureId": "espn-401882761",
+      "matchLabel": "Getafe vs Levante",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 87,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741315-1qczo",
+      "timestamp": "2026-12-19T04:32:21.315Z",
+      "fixtureId": "espn-401882766",
+      "matchLabel": "Alavés vs Elche",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: ALA -130 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741315-6kqi5",
+      "timestamp": "2026-12-19T04:32:21.315Z",
+      "fixtureId": "espn-401882766",
+      "matchLabel": "Alavés vs Elche",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741315-ib1o3",
+      "timestamp": "2026-12-19T04:32:21.315Z",
+      "fixtureId": "espn-401882766",
+      "matchLabel": "Alavés vs Elche",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 91,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654741223-8mgx9",
+      "timestamp": "2026-12-19T04:32:21.223Z",
+      "fixtureId": "espn-401882764",
+      "matchLabel": "Celta Vigo vs Atlético Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: ATM +100 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654741222-0mt93",
+      "timestamp": "2026-12-19T04:32:21.222Z",
+      "fixtureId": "espn-401882764",
+      "matchLabel": "Celta Vigo vs Atlético Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "fallback",
+      "httpStatus": 429,
+      "message": "Gemini en pause automatique (quota 429 récent) : veille officielle ESPN mise à jour sans appel inutile."
+    },
+    {
+      "id": "rlog-1797654741222-2fyis",
+      "timestamp": "2026-12-19T04:32:21.222Z",
+      "fixtureId": "espn-401882764",
+      "matchLabel": "Celta Vigo vs Atlético Madrid",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 410,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654740809-mkwnm",
+      "timestamp": "2026-12-19T04:32:20.809Z",
+      "fixtureId": "espn-401882759",
+      "matchLabel": "Rayo Vallecano vs Málaga",
+      "dateKey": "2026-12-20",
+      "stage": "market_change",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "message": "Changement ligne marché détecté : DraftKings | Ligne: RAY -170 | O/U: 2.5"
+    },
+    {
+      "id": "rlog-1797654740809-nnluy",
+      "timestamp": "2026-12-19T04:32:20.809Z",
+      "fixtureId": "espn-401882759",
+      "matchLabel": "Rayo Vallecano vs Málaga",
+      "dateKey": "2026-12-20",
+      "stage": "gemini_search",
+      "engine": "gemini-helium + google_search",
+      "status": "error",
+      "durationMs": 32522,
+      "httpStatus": 429,
+      "query": "Rayo Vallecano vs Málaga La Liga 2026-12-20 actualités blessures conférence presse",
+      "message": "Quota API Gemini dépassé (HTTP 429) — bascule transparente sur la veille officielle ESPN en attendant la réinitialisation du quota."
+    },
+    {
+      "id": "rlog-1797654708286-wsjcx",
+      "timestamp": "2026-12-19T04:31:48.286Z",
+      "fixtureId": "espn-401882759",
+      "matchLabel": "Rayo Vallecano vs Málaga",
+      "dateKey": "2026-12-20",
+      "stage": "espn_fetch",
+      "engine": "site.web.api.espn.com",
+      "status": "ok",
+      "durationMs": 86,
+      "httpStatus": 200,
+      "message": "ESPN officiel : 5 dépêche(s) club, 1 ligne(s) marché DraftKings reçue(s)."
+    },
+    {
+      "id": "rlog-1797654708196-yaq27",
+      "timestamp": "2026-12-19T04:31:48.196Z",
+      "dateKey": "2026-12-20",
+      "stage": "cycle_start",
+      "engine": "system",
+      "status": "running",
+      "message": "Cycle veille 24/7 démarré : 17 match(s) de demain (2026-12-20) en surveillance."
+    }
+  ],
+  "geminiHealth": {
+    "configured": true,
+    "model": "gemini-helium + google_search",
+    "status": "quota_exceeded",
+    "lastCheckedAt": "2026-12-19T04:32:20.808Z",
+    "lastHttpStatus": 429,
+    "lastErrorMessage": "Quota API Gemini dépassé (HTTP 429) — bascule transparente sur la veille officielle ESPN en attendant la réinitialisation du quota.",
+    "backoffUntil": "2026-12-19T04:37:20.808Z"
+  }
+}

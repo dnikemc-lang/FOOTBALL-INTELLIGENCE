@@ -5,12 +5,19 @@ import {
   type RawTeamMatch,
   type SeasonTeamStatsInput,
 } from '../src/engine/poisson';
+import {
+  getParisDateKey,
+  isMatchReleasedForDay,
+  shiftDateKey as shiftDateKeyShared,
+} from '../src/engine/releasePolicy';
 import type {
   AiAnalysis,
   CompetitionType,
   Fixture,
   FixtureStateCategory,
   Prediction,
+  PrematchResearchDossier,
+  PrematchResearchSummary,
   Team,
 } from '../src/types/football';
 import {
@@ -21,6 +28,15 @@ import {
   verifyPendingWithFixtures,
 } from './expertLearning';
 import { generateMatchAiReport } from './geminiAnalyst';
+import {
+  buildBaselineDossier,
+  getAdminResearchConsoleState,
+  getPrematchDossier,
+  getPrematchResearchSummary,
+  markResearchCycleCompleted,
+  recordResearchLog,
+  refreshPrematchResearch,
+} from './prematchResearch';
 
 export interface EspnLeagueMeta {
   espnSlug: string;
@@ -330,7 +346,7 @@ async function fetchLeagueDateFixtures(
   dateKey: string
 ): Promise<Fixture[]> {
   const compactDate = dateKey.replace(/-/g, '');
-  const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.espnSlug}/scoreboard?dates=${compactDate}`;
+  const url = `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${league.espnSlug}/scoreboard?dates=${compactDate}`;
   const raw = await fetchJsonWithTimeout<EspnScoreboardRaw>(url);
   const events = raw.events ?? [];
   const nowIso = new Date().toISOString();
@@ -443,7 +459,7 @@ async function fetchLeagueStandingsMap(
     { team: Team; seasonStats: SeasonTeamStatsInput }
   >();
   try {
-    const url = `https://site.api.espn.com/apis/v2/sports/soccer/${league.espnSlug}/standings`;
+    const url = `https://site.web.api.espn.com/apis/v2/sports/soccer/${league.espnSlug}/standings`;
     const raw = await fetchJsonWithTimeout<EspnStandingsRaw>(url);
     const entries = raw.children?.[0]?.standings?.entries ?? [];
     const nowIso = new Date().toISOString();
@@ -519,7 +535,7 @@ async function fetchEspnSummary(
     return cached.value;
   }
 
-  const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/summary?event=${eventId}`;
+  const url = `https://site.web.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/summary?event=${eventId}`;
   const raw = await fetchJsonWithTimeout<EspnSummaryRaw>(url);
   summaryCache.set(key, {
     expiresAt: Date.now() + 15 * 60 * 1000,
@@ -662,8 +678,11 @@ export async function computeEspnEngineForFixture(
     createdByUid: 'expert-poisson-engine',
   });
 
-  // Record pre-match prediction in 24/7 self-learning memory
-  recordExpertPrediction(fixture, engine.prediction);
+  // Record pre-match prediction ONLY for D-day matches (never lock future predictions early)
+  const todayParis = getParisDateKey();
+  if (isMatchReleasedForDay(fixture.dateKey, todayParis, fixture.stateCategory)) {
+    recordExpertPrediction(fixture, engine.prediction);
+  }
 
   engineCache.set(fixture.id, {
     expiresAt: Date.now() + 15 * 60 * 1000,
@@ -693,17 +712,40 @@ async function mapWithConcurrency<T, R>(
 }
 
 function shiftDateKey(dateKey: string, deltaDays: number): string {
-  const d = new Date(`${dateKey}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + deltaDays);
-  return d.toISOString().slice(0, 10);
+  return shiftDateKeyShared(dateKey, deltaDays);
+}
+
+function extractEspnNews(summary: EspnSummaryRaw): string[] {
+  return (summary.news?.articles ?? [])
+    .slice(0, 5)
+    .map((a) => [a.headline, a.description].filter(Boolean).join(' — '))
+    .filter(Boolean);
+}
+
+function extractEspnOdds(summary: EspnSummaryRaw): string[] {
+  return (summary.pickcenter ?? [])
+    .slice(0, 3)
+    .map((p) => {
+      const parts: string[] = [];
+      if (p.provider?.name) parts.push(p.provider.name);
+      if (p.details) parts.push(`Ligne: ${p.details}`);
+      if (typeof p.overUnder === 'number') parts.push(`O/U: ${p.overUnder}`);
+      return parts.join(' | ');
+    })
+    .filter(Boolean);
 }
 
 export async function getPublicCalendarData(dateKey: string): Promise<{
   dateKey: string;
+  todayParis: string;
+  isFutureDay: boolean;
   fixtures: Fixture[];
   predictions: Prediction[];
   dayCounts: Record<string, number>;
+  researchByFixture: Record<string, PrematchResearchDossier>;
+  researchSummary: PrematchResearchSummary;
 }> {
+  const todayParis = getParisDateKey();
   const stripDates = [-2, -1, 0, 1, 2, 3, 4].map((d) =>
     shiftDateKey(dateKey, d)
   );
@@ -722,23 +764,48 @@ export async function getPublicCalendarData(dateKey: string): Promise<{
     if (dk === dateKey) activeFixtures = list;
   }
 
-  const engineResults = await mapWithConcurrency(
-    activeFixtures,
-    6,
-    async (f) => {
-      const meta = LEAGUE_BY_COMP_ID.get(f.competitionId);
-      if (!meta) return null;
-      try {
-        return await computeEspnEngineForFixture(f, meta.espnSlug);
-      } catch {
-        return null;
-      }
-    }
+  const releasedFixtures = activeFixtures.filter((f) =>
+    isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)
+  );
+  const embargoedFixtures = activeFixtures.filter(
+    (f) => !isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)
   );
 
+  // Compute Poisson predictions strictly for D-day & past/live/finished fixtures ONLY
+  const releasedEngineMap = new Map<string, EngineOutput>();
+  await mapWithConcurrency(releasedFixtures, 6, async (f) => {
+    const meta = LEAGUE_BY_COMP_ID.get(f.competitionId);
+    if (!meta) return null;
+    try {
+      const out = await computeEspnEngineForFixture(f, meta.espnSlug);
+      releasedEngineMap.set(f.id, out);
+      return out;
+    } catch {
+      return null;
+    }
+  });
+
+  // For embargoed future fixtures, expose ONLY factual pre-match research dossiers (NO prediction!)
+  const researchByFixture: Record<string, PrematchResearchDossier> = {};
+  for (const f of embargoedFixtures) {
+    const existing = getPrematchDossier(f.id);
+    if (existing) {
+      researchByFixture[f.id] = existing;
+    } else {
+      researchByFixture[f.id] = buildBaselineDossier(f);
+    }
+  }
+
   const predictions: Prediction[] = [];
-  const enrichedFixtures = activeFixtures.map((f, idx) => {
-    const out = engineResults[idx];
+  const enrichedFixtures = activeFixtures.map((f) => {
+    if (!isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)) {
+      return {
+        ...f,
+        hasPrediction: false,
+        hasAnalysis: false,
+      };
+    }
+    const out = releasedEngineMap.get(f.id);
     if (!out) return f;
     predictions.push(out.prediction);
     return {
@@ -750,19 +817,24 @@ export async function getPublicCalendarData(dateKey: string): Promise<{
 
   return {
     dateKey,
+    todayParis,
+    isFutureDay: dateKey > todayParis,
     fixtures: enrichedFixtures,
     predictions,
     dayCounts,
+    researchByFixture,
+    researchSummary: getPrematchResearchSummary(todayParis),
   };
 }
 
 export async function getPublicMatchDetail(idOrSlug: string) {
   let entry = fixtureLookup.get(idOrSlug);
+  const todayParis = getParisDateKey();
 
   if (!entry) {
-    // Try extracting ESPN numeric event ID from slug or id (e.g., espn-401879203 or ...-401879203)
-    const today = toParisDateKey(new Date().toISOString());
-    const probeDates = [0, 1, -1, 2, 3].map((d) => shiftDateKey(today, d));
+    const probeDates = [0, 1, -1, 2, 3, 4].map((d) =>
+      shiftDateKey(todayParis, d)
+    );
     for (const dk of probeDates) {
       await fetchEspnDateFixtures(dk);
       entry = fixtureLookup.get(idOrSlug);
@@ -774,6 +846,53 @@ export async function getPublicMatchDetail(idOrSlug: string) {
 
   const { fixture, espnSlug } = entry;
   const leagueMeta = LEAGUE_BY_COMP_ID.get(fixture.competitionId);
+  const released = isMatchReleasedForDay(
+    fixture.dateKey,
+    todayParis,
+    fixture.stateCategory
+  );
+  const homeApiId = Number(fixture.homeTeamId.match(/(\d+)$/)?.[1]) || 0;
+  const awayApiId = Number(fixture.awayTeamId.match(/(\d+)$/)?.[1]) || 0;
+
+  // STRICT D-DAY EMBARGO: Never expose prediction, probabilities, or verdict before D-day!
+  if (!released) {
+    const [standingsMap, summary] = await Promise.all([
+      leagueMeta
+        ? fetchLeagueStandingsMap(leagueMeta)
+        : Promise.resolve(new Map()),
+      fetchEspnSummary(espnSlug, fixture.apiFixtureId).catch(
+        () => ({} as EspnSummaryRaw)
+      ),
+    ]);
+    const espnNews = extractEspnNews(summary);
+    const espnOdds = extractEspnOdds(summary);
+    const existingDossier = getPrematchDossier(fixture.id);
+    const prematchResearch =
+      existingDossier ?? buildBaselineDossier(fixture, espnNews, espnOdds);
+
+    return {
+      embargoed: true,
+      todayParis,
+      releaseDateKey: fixture.dateKey,
+      fixture: {
+        ...fixture,
+        hasPrediction: false,
+        hasAnalysis: false,
+      },
+      homeTeam: standingsMap.get(homeApiId)?.team ?? null,
+      awayTeam: standingsMap.get(awayApiId)?.team ?? null,
+      homeForm: null,
+      awayForm: null,
+      h2h: null,
+      matchStats: null,
+      prediction: null,
+      aiAnalysis: null,
+      prematchResearch,
+      result: null,
+      audit: null,
+    };
+  }
+
   const [engine, standingsMap] = await Promise.all([
     computeEspnEngineForFixture(fixture, espnSlug),
     leagueMeta
@@ -781,11 +900,13 @@ export async function getPublicMatchDetail(idOrSlug: string) {
       : Promise.resolve(new Map()),
   ]);
 
-  const homeApiId = Number(fixture.homeTeamId.match(/(\d+)$/)?.[1]) || 0;
-  const awayApiId = Number(fixture.awayTeamId.match(/(\d+)$/)?.[1]) || 0;
   const aiAnalysis = aiCache.get(fixture.id) ?? null;
+  const prematchResearch = getPrematchDossier(fixture.id);
 
   return {
+    embargoed: false,
+    todayParis,
+    releaseDateKey: fixture.dateKey,
     fixture: {
       ...fixture,
       hasPrediction: engine.prediction.status === 'published',
@@ -799,9 +920,62 @@ export async function getPublicMatchDetail(idOrSlug: string) {
     matchStats: engine.matchStats,
     prediction: engine.prediction,
     aiAnalysis,
+    prematchResearch,
     result: null,
     audit: null,
   };
+}
+
+export async function getAdminResearchMatches(dateKey: string): Promise<
+  Array<{
+    fixture: Fixture;
+    dossier: PrematchResearchDossier | null;
+  }>
+> {
+  const list = await fetchEspnDateFixtures(dateKey);
+  return list.map((fixture) => ({
+    fixture,
+    dossier: getPrematchDossier(fixture.id),
+  }));
+}
+
+export async function refreshPublicMatchResearch(
+  fixtureId: string,
+  options?: { bypassCooldown?: boolean; forceGemini?: boolean }
+): Promise<PrematchResearchDossier> {
+  let entry = fixtureLookup.get(fixtureId);
+  const todayParis = getParisDateKey();
+  if (!entry) {
+    for (const delta of [1, 2, 3, 4, 0]) {
+      await fetchEspnDateFixtures(shiftDateKey(todayParis, delta));
+      entry = fixtureLookup.get(fixtureId);
+      if (entry) break;
+    }
+  }
+  if (!entry) {
+    throw new Error('Rencontre introuvable dans la veille active.');
+  }
+
+  const espnStart = Date.now();
+  let espnHttpStatus = 200;
+  const summary = await fetchEspnSummary(
+    entry.espnSlug,
+    entry.fixture.apiFixtureId
+  ).catch(() => {
+    espnHttpStatus = 502;
+    return {} as EspnSummaryRaw;
+  });
+
+  return refreshPrematchResearch({
+    fixture: entry.fixture,
+    espnNews: extractEspnNews(summary),
+    espnOddsSummary: extractEspnOdds(summary),
+    espnDurationMs: Date.now() - espnStart,
+    espnHttpStatus,
+    force: true,
+    bypassCooldown: options?.bypassCooldown ?? false,
+    forceGemini: options?.forceGemini ?? false,
+  });
 }
 
 export async function generateOrGetPublicAiAnalysis(
@@ -817,6 +991,11 @@ export async function generateOrGetPublicAiAnalysis(
     const bundle = await getPublicMatchDetail(fixtureId);
     if (!bundle) {
       throw new Error('Rencontre introuvable dans le calendrier actif.');
+    }
+    if (bundle.embargoed) {
+      throw new Error(
+        `Verrou Jour J actif : l'analyse experte de ${bundle.fixture.homeTeamName} vs ${bundle.fixture.awayTeamName} sera publiée le ${bundle.fixture.dateKey}. La veille en temps réel est disponible dès maintenant.`
+      );
     }
     const entry = fixtureLookup.get(bundle.fixture.id);
     if (!entry) {
@@ -843,27 +1022,23 @@ export async function generateOrGetPublicAiAnalysis(
     const homeApiId = Number(bundle.fixture.homeTeamId.match(/(\d+)$/)?.[1]) || 0;
     const awayApiId = Number(bundle.fixture.awayTeamId.match(/(\d+)$/)?.[1]) || 0;
 
-    const espnNews = (summary.news?.articles ?? [])
-      .slice(0, 5)
-      .map((a) => [a.headline, a.description].filter(Boolean).join(' — '))
-      .filter(Boolean);
-
-    const espnOddsSummary = (summary.pickcenter ?? [])
-      .slice(0, 3)
-      .map((p) => {
-        const parts: string[] = [];
-        if (p.provider?.name) parts.push(p.provider.name);
-        if (p.details) parts.push(`Ligne: ${p.details}`);
-        if (typeof p.overUnder === 'number') parts.push(`O/U: ${p.overUnder}`);
-        return parts.join(' | ');
-      })
-      .filter(Boolean);
-
+    const espnNews = extractEspnNews(summary);
+    const espnOddsSummary = extractEspnOdds(summary);
     const pastLessons = getLessonsForTeamsAndLeague(
       bundle.fixture.competitionId,
       bundle.fixture.homeTeamName,
       bundle.fixture.awayTeamName
     );
+    const prematch = getPrematchDossier(bundle.fixture.id);
+    const prematchNotes = prematch
+      ? [
+          `Veille accumulée (${prematch.scanCount} rafraîchissement(s), ${prematch.sourcesCheckedCount} source(s) web).`,
+          `Actualités clubs : ${prematch.clubNewsSummary}`,
+          `Effectif / blessures : ${prematch.injuriesAndAbsences}`,
+          `Polémiques : ${prematch.controversiesWatch}`,
+          `Tendances publiques : ${prematch.publicConsensusSummary}`,
+        ]
+      : [];
 
     const report = await generateMatchAiReport(bundle.fixture, engine, {
       homeRank: standingsMap.get(homeApiId)?.team.leagueRank,
@@ -873,6 +1048,7 @@ export async function generateOrGetPublicAiAnalysis(
       espnNews,
       espnOddsSummary,
       pastLessons,
+      prematchNotes,
     });
     aiCache.set(bundle.fixture.id, report);
     return report;
@@ -889,29 +1065,29 @@ export async function generateOrGetPublicAiAnalysis(
 export async function runBackgroundLearningCycle(): Promise<{
   fixturesScanned: number;
   verifiedCount: number;
+  researchedCount: number;
 }> {
-  const today = toParisDateKey(new Date().toISOString());
-  const targetDates = [
-    shiftDateKey(today, -1),
-    today,
-    shiftDateKey(today, 1),
-  ];
+  const today = getParisDateKey();
+  const yesterday = shiftDateKey(today, -1);
+  const tomorrow = shiftDateKey(today, 1);
 
-  const allFixtures: Fixture[] = [];
-  for (const dk of targetDates) {
-    const list = await fetchEspnDateFixtures(dk).catch(() => [] as Fixture[]);
-    allFixtures.push(...list);
-  }
+  const [yesterdayList, todayList, tomorrowList] = await Promise.all([
+    fetchEspnDateFixtures(yesterday).catch(() => [] as Fixture[]),
+    fetchEspnDateFixtures(today).catch(() => [] as Fixture[]),
+    fetchEspnDateFixtures(tomorrow).catch(() => [] as Fixture[]),
+  ]);
 
-  // Verify any finished matches against locked pre-match predictions
+  const allFixtures = [...yesterdayList, ...todayList, ...tomorrowList];
+
+  // 1. Verify finished matches against locked D-day pre-match predictions
   const verifiedCount = verifyPendingWithFixtures(allFixtures);
 
-  // Pre-compute and record predictions for upcoming matches of today & tomorrow
-  const upcoming = allFixtures
+  // 2. Compute & lock pre-match predictions ONLY for TODAY's D-day matches
+  const todayScheduled = todayList
     .filter((f) => f.stateCategory === 'scheduled')
-    .slice(0, 35);
+    .slice(0, 25);
 
-  await mapWithConcurrency(upcoming, 4, async (f) => {
+  await mapWithConcurrency(todayScheduled, 4, async (f) => {
     const meta = LEAGUE_BY_COMP_ID.get(f.competitionId);
     if (!meta) return null;
     try {
@@ -921,6 +1097,72 @@ export async function runBackgroundLearningCycle(): Promise<{
     }
   });
 
+  // 3. 24/7 Live Pre-Match Research for ALL tomorrow's embargoed matches (fair rotation: unscanned & oldest first)
+  const tomorrowScheduled = tomorrowList.filter(
+    (f) => f.stateCategory === 'scheduled'
+  );
+  recordResearchLog({
+    dateKey: tomorrow,
+    stage: 'cycle_start',
+    engine: 'system',
+    status: 'running',
+    message: `Cycle veille 24/7 démarré : ${tomorrowScheduled.length} match(s) de demain (${tomorrow}) en surveillance.`,
+  });
+
+  const tomorrowTargets = [...tomorrowScheduled]
+    .sort((a, b) => {
+      const da = getPrematchDossier(a.id);
+      const db = getPrematchDossier(b.id);
+      const sa = da?.scanCount ?? 0;
+      const sb = db?.scanCount ?? 0;
+      if (sa !== sb) return sa - sb;
+      return (da?.lastRefreshedAt ?? '').localeCompare(
+        db?.lastRefreshedAt ?? ''
+      );
+    })
+    .slice(0, 8);
+
+  let researchedCount = 0;
+  for (const f of tomorrowTargets) {
+    const meta = LEAGUE_BY_COMP_ID.get(f.competitionId);
+    if (!meta) continue;
+    try {
+      const espnStart = Date.now();
+      let espnHttpStatus = 200;
+      const summary = await fetchEspnSummary(meta.espnSlug, f.apiFixtureId).catch(
+        () => {
+          espnHttpStatus = 502;
+          return {} as EspnSummaryRaw;
+        }
+      );
+      await refreshPrematchResearch({
+        fixture: f,
+        espnNews: extractEspnNews(summary),
+        espnOddsSummary: extractEspnOdds(summary),
+        espnDurationMs: Date.now() - espnStart,
+        espnHttpStatus,
+        force: false,
+      });
+      researchedCount += 1;
+    } catch {
+      // Quiet retry on next cycle
+    }
+  }
+
   markLearningScanCompleted();
-  return { fixturesScanned: allFixtures.length, verifiedCount };
+  markResearchCycleCompleted();
+  recordResearchLog({
+    dateKey: tomorrow,
+    stage: 'cycle_end',
+    engine: 'system',
+    status: 'ok',
+    message: `Cycle veille 24/7 terminé : ${researchedCount}/${tomorrowScheduled.length} match(s) de demain actualisé(s), ${verifiedCount} résultat(s) vérifié(s).`,
+  });
+  return {
+    fixturesScanned: allFixtures.length,
+    verifiedCount,
+    researchedCount,
+  };
 }
+
+export { getAdminResearchConsoleState, getPrematchResearchSummary };

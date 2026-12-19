@@ -25,6 +25,10 @@ import {
   fetchPublicCalendarFromApi,
   fetchPublicDashboardData,
 } from '../services/firestoreData';
+import {
+  getParisDateKey,
+  isMatchReleasedForDay,
+} from '../engine/releasePolicy';
 import type {
   AdminUser,
   Competition,
@@ -32,6 +36,8 @@ import type {
   MatchResult,
   Prediction,
   PredictionAudit,
+  PrematchResearchDossier,
+  PrematchResearchSummary,
 } from '../types/football';
 
 export interface ProviderHealth {
@@ -49,16 +55,7 @@ export interface ProviderHealth {
 }
 
 function getTodayParisKey(): string {
-  try {
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Paris',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
+  return getParisDateKey();
 }
 
 interface PlatformContextValue {
@@ -78,7 +75,10 @@ interface PlatformContextValue {
   loadingCalendar: boolean;
   selectedDate: string;
   setSelectedDate: (dateKey: string) => void;
+  todayParis: string;
   dayCounts: Record<string, number>;
+  researchByFixture: Record<string, PrematchResearchDossier>;
+  researchSummary: PrematchResearchSummary | null;
   dataError: string | null;
   lastLoadedAt: string | null;
   refreshAll: () => Promise<void>;
@@ -102,6 +102,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     []
   );
   const [dayCounts, setDayCounts] = useState<Record<string, number>>({});
+  const [researchByFixture, setResearchByFixture] = useState<
+    Record<string, PrematchResearchDossier>
+  >({});
+  const [researchSummary, setResearchSummary] =
+    useState<PrematchResearchSummary | null>(null);
+  const [todayParis, setTodayParis] = useState<string>(() =>
+    getTodayParisKey()
+  );
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     getTodayParisKey()
   );
@@ -156,6 +164,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       setCalendarFixtures(cal.fixtures);
       setCalendarPredictions(cal.predictions);
       setDayCounts((prev) => ({ ...prev, ...cal.dayCounts }));
+      if (cal.todayParis) setTodayParis(cal.todayParis);
+      if (cal.researchByFixture) {
+        setResearchByFixture((prev) => ({ ...prev, ...cal.researchByFixture }));
+      }
+      if (cal.researchSummary) setResearchSummary(cal.researchSummary);
       setLastLoadedAt(new Date().toISOString());
     } catch {
       // Keep existing Firestore data if public feed temporarily fails
@@ -218,15 +231,24 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   }, [calendarFixtures, firestoreFixtures]);
 
   const predictions = useMemo(() => {
+    const fixtureById = new Map(fixtures.map((f) => [f.id, f]));
     const byFixtureId = new Map<string, Prediction>();
     for (const p of calendarPredictions) {
+      const f = fixtureById.get(p.fixtureId);
+      if (f && !isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)) {
+        continue;
+      }
       byFixtureId.set(p.fixtureId, p);
     }
     for (const p of firestorePredictions) {
+      const f = fixtureById.get(p.fixtureId);
+      if (f && !isMatchReleasedForDay(f.dateKey, todayParis, f.stateCategory)) {
+        continue;
+      }
       byFixtureId.set(p.fixtureId, p);
     }
     return Array.from(byFixtureId.values());
-  }, [calendarPredictions, firestorePredictions]);
+  }, [calendarPredictions, firestorePredictions, fixtures, todayParis]);
 
   const signIn = useCallback(async () => {
     await signInWithGoogle();
@@ -263,7 +285,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     loadingCalendar,
     selectedDate,
     setSelectedDate,
+    todayParis,
     dayCounts,
+    researchByFixture,
+    researchSummary,
     dataError,
     lastLoadedAt,
     refreshAll,

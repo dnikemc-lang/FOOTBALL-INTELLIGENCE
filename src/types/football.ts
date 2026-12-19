@@ -286,6 +286,130 @@ export interface ExpertMemorySnapshot {
   recentPending: LearningRecord[];
 }
 
+export interface PrematchResearchMovement {
+  timestamp: string;
+  headline: string;
+  category: 'actualité' | 'effectif' | 'polémique' | 'marché' | 'consensus' | 'veille';
+  sourceTitle?: string;
+  sourceUrl?: string;
+}
+
+export interface PrematchResearchDossier {
+  fixtureId: string;
+  dateKey: string;
+  homeTeamName: string;
+  awayTeamName: string;
+  competitionName: string;
+  status: 'surveillance' | 'actualisé';
+  scanCount: number;
+  lastRefreshedAt: string;
+  nextRefreshAt: string;
+  sourcesCheckedCount: number;
+  sources: AiGroundingSource[];
+  clubNewsSummary: string;
+  injuriesAndAbsences: string;
+  controversiesWatch: string;
+  publicConsensusSummary: string;
+  marketMovementLines: string[];
+  /** Verified directional mentions detected across public sources (strictly factual, never a final verdict before D-day). */
+  sourceMentions?: {
+    homeCount: number;
+    drawCount: number;
+    awayCount: number;
+    note: string;
+  };
+  movements: PrematchResearchMovement[];
+  modelUsed: string;
+}
+
+export interface PrematchResearchSummary {
+  updatedAt: string;
+  lastCycleAt: string | null;
+  upcomingTrackedCount: number;
+  totalScansCompleted: number;
+  totalSourcesIndexed: number;
+  totalMovementsLogged: number;
+  activeByDate: Record<string, number>;
+  recentMovements: Array<{
+    fixtureId: string;
+    matchLabel: string;
+    dateKey: string;
+    timestamp: string;
+    headline: string;
+    category: PrematchResearchMovement['category'];
+  }>;
+}
+
+export interface ResearchExecutionLogEntry {
+  id: string;
+  timestamp: string;
+  fixtureId?: string;
+  matchLabel?: string;
+  dateKey?: string;
+  stage:
+    | 'espn_fetch'
+    | 'gemini_search'
+    | 'gemini_structure'
+    | 'market_change'
+    | 'cooldown'
+    | 'cycle_start'
+    | 'cycle_end'
+    | 'error';
+  engine: string;
+  status: 'running' | 'ok' | 'fallback' | 'error' | 'skipped';
+  message: string;
+  durationMs?: number;
+  httpStatus?: number;
+  sourcesFound?: number;
+  query?: string;
+}
+
+export interface ResearchInFlightEntry {
+  fixtureId: string;
+  matchLabel: string;
+  dateKey: string;
+  stage: string;
+  startedAt: string;
+}
+
+export interface GeminiEngineHealth {
+  configured: boolean;
+  model: string;
+  status: 'ok' | 'quota_exceeded' | 'missing_key' | 'error' | 'unknown';
+  lastCheckedAt: string | null;
+  lastHttpStatus: number | null;
+  lastErrorMessage: string | null;
+  backoffUntil: string | null;
+}
+
+export interface AdminResearchConsolePayload {
+  dateKey: string;
+  todayParis: string;
+  tomorrowParis: string;
+  serverTimeIso: string;
+  techStack: Array<{
+    name: string;
+    endpointOrModel: string;
+    role: string;
+    status: 'active' | 'degraded' | 'missing';
+    note: string;
+  }>;
+  geminiHealth: GeminiEngineHealth;
+  scheduler: {
+    running: boolean;
+    lastRunAt: string | null;
+    lastStatus: 'idle' | 'success' | 'error';
+    lastMessage: string;
+    intervalMinutes: number;
+  };
+  inFlight: ResearchInFlightEntry[];
+  matches: Array<{
+    fixture: Fixture;
+    dossier: PrematchResearchDossier | null;
+  }>;
+  executionLogs: ResearchExecutionLogEntry[];
+}
+
 export interface Prediction {
   id: string;
   fixtureId: string;

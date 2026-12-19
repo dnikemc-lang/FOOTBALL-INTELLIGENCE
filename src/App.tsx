@@ -1,7 +1,8 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PlatformProvider } from './context/PlatformContext';
+import { AdminPage } from './pages/AdminPage';
 import { CompetitionsPage } from './pages/CompetitionsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
@@ -21,7 +22,7 @@ export default function App() {
               <Route path="/match/:id" element={<MatchDetailPage />} />
               <Route path="/performance" element={<PerformancePage />} />
               <Route path="/historique" element={<HistoryPage />} />
-              <Route path="/admin" element={<Navigate to="/" replace />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<DashboardPage />} />
             </Routes>
           </Layout>
