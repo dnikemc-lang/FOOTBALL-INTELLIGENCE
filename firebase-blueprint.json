@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "Competition": {
+      "title": "Competition",
+      "description": "Football league or tournament tracked by the platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "apiLeagueId": { "type": "integer" },
+        "name": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "country": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["League", "Cup"] },
+        "season": { "type": "integer" },
+        "logo": { "type": "string", "maxLength": 500 },
+        "enabled": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "standingsCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "apiLeagueId", "name", "slug", "country", "type", "season", "enabled", "isPublic", "updatedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Football club participating in tracked competitions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "apiTeamId": { "type": "integer" },
+        "name": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 16 },
+        "country": { "type": "string", "maxLength": 80 },
+        "logo": { "type": "string", "maxLength": 500 },
+        "venueName": { "type": "string", "maxLength": 140 },
+        "competitionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueRank": { "type": "integer" },
+        "points": { "type": "integer" },
+        "played": { "type": "integer" },
+        "goalsFor": { "type": "integer" },
+        "goalsAgainst": { "type": "integer" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "apiTeamId", "name", "competitionId", "isPublic", "updatedAt"]
+    },
+    "Fixture": {
+      "title": "Fixture",
+      "description": "Scheduled, live, or finished football match.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "apiFixtureId": { "type": "integer" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "competitionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionName": { "type": "string", "maxLength": 120 },
+        "season": { "type": "integer" },
+        "round": { "type": "string", "maxLength": 100 },
+        "kickoffIso": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "dateKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "statusShort": { "type": "string", "maxLength": 12 },
+        "statusLong": { "type": "string", "maxLength": 80 },
+        "stateCategory": { "type": "string", "enum": ["scheduled", "live", "finished", "postponed", "cancelled"] },
+        "homeTeamId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "homeTeamName": { "type": "string", "maxLength": 120 },
+        "homeTeamLogo": { "type": "string", "maxLength": 500 },
+        "awayTeamId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "awayTeamName": { "type": "string", "maxLength": 120 },
+        "awayTeamLogo": { "type": "string", "maxLength": 500 },
+        "venue": { "type": "string", "maxLength": 140 },
+        "goalsHome": { "type": "integer" },
+        "goalsAway": { "type": "integer" },
+        "halftimeHome": { "type": "integer" },
+        "halftimeAway": { "type": "integer" },
+        "hasPrediction": { "type": "boolean" },
+        "hasAnalysis": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "apiFixtureId",
+        "slug",
+        "competitionId",
+        "competitionName",
+        "kickoffIso",
+        "dateKey",
+        "statusShort",
+        "stateCategory",
+        "homeTeamId",
+        "homeTeamName",
+        "awayTeamId",
+        "awayTeamName",
+        "hasPrediction",
+        "hasAnalysis",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "TeamForm": {
+      "title": "TeamForm",
+      "description": "Recent five-match form metrics for a team in a fixture context.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sampleSize": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "goalsFor": { "type": "integer" },
+        "goalsAgainst": { "type": "integer" },
+        "avgGoalsFor": { "type": "number" },
+        "avgGoalsAgainst": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "teamId", "fixtureId", "sampleSize", "wins", "draws", "losses", "goalsFor", "goalsAgainst", "isPublic", "updatedAt"]
+    },
+    "HeadToHead": {
+      "title": "HeadToHead",
+      "description": "Historical head-to-head encounters between two teams.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totalMatches": { "type": "integer" },
+        "homeWins": { "type": "integer" },
+        "awayWins": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "avgGoals": { "type": "number" },
+        "trendSummary": { "type": "string", "maxLength": 400 },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "fixtureId", "totalMatches", "homeWins", "awayWins", "draws", "avgGoals", "isPublic", "updatedAt"]
+    },
+    "MatchStatistics": {
+      "title": "MatchStatistics",
+      "description": "Computed offensive, defensive, and contextual match statistics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataReliability": { "type": "string", "enum": ["HIGH", "MEDIUM", "INSUFFICIENT"] },
+        "homeAttackIndex": { "type": "number" },
+        "homeDefenseIndex": { "type": "number" },
+        "awayAttackIndex": { "type": "number" },
+        "awayDefenseIndex": { "type": "number" },
+        "injuriesCountHome": { "type": "integer" },
+        "injuriesCountAway": { "type": "integer" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "fixtureId", "dataReliability", "isPublic", "updatedAt"]
+    },
+    "Prediction": {
+      "title": "Prediction",
+      "description": "Immutable pre-match Poisson statistical probabilities and market indicators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "modelVersion": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["published", "insufficient_data"] },
+        "expectedGoalsHome": { "type": "number" },
+        "expectedGoalsAway": { "type": "number" },
+        "probHome": { "type": "number" },
+        "probDraw": { "type": "number" },
+        "probAway": { "type": "number" },
+        "predicted1X2": { "type": "string", "enum": ["1", "X", "2", "INSUFFICIENT"] },
+        "indicativeScore": { "type": "string", "maxLength": 16 },
+        "publishedAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "kickoffIso": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "id",
+        "fixtureId",
+        "competitionId",
+        "modelVersion",
+        "status",
+        "expectedGoalsHome",
+        "expectedGoalsAway",
+        "probHome",
+        "probDraw",
+        "probAway",
+        "predicted1X2",
+        "publishedAt",
+        "kickoffIso",
+        "isPublic",
+        "createdByUid"
+      ]
+    },
+    "AiAnalysis": {
+      "title": "AiAnalysis",
+      "description": "Gemini tactical interpretation generated strictly from calculated engine statistics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "modelUsed": { "type": "string", "maxLength": 64 },
+        "matchPresentation": { "type": "string", "maxLength": 2000 },
+        "formAnalysis": { "type": "string", "maxLength": 2000 },
+        "tacticalComparison": { "type": "string", "maxLength": 2000 },
+        "h2hAnalysis": { "type": "string", "maxLength": 2000 },
+        "conclusion": { "type": "string", "maxLength": 2000 },
+        "isPublic": { "type": "boolean" },
+        "generatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "fixtureId", "modelUsed", "matchPresentation", "conclusion", "isPublic", "generatedAt"]
+    },
+    "Result": {
+      "title": "Result",
+      "description": "Official verified final match score and status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "statusShort": { "type": "string", "maxLength": 12 },
+        "goalsHome": { "type": "integer" },
+        "goalsAway": { "type": "integer" },
+        "verifiedAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["id", "fixtureId", "competitionId", "statusShort", "verifiedAt", "isPublic"]
+    },
+    "PredictionAudit": {
+      "title": "PredictionAudit",
+      "description": "Automated post-match verification record and Brier score audit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fixtureId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "predictionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "overallStatus": { "type": "string", "enum": ["VALIDÉE", "ÉCHOUÉE", "EN ATTENTE", "ANNULÉE", "NON ÉVALUABLE"] },
+        "brierScore1X2": { "type": "number" },
+        "evaluatedAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["id", "fixtureId", "predictionId", "competitionId", "dateKey", "overallStatus", "evaluatedAt", "isPublic"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator account record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "analyst_admin"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["uid", "email", "role", "active", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Non-secret synchronization and provider status configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "maxLength": 64 },
+        "apiConfigured": { "type": "boolean" },
+        "maskedApiKey": { "type": "string", "maxLength": 32 },
+        "autoSyncEnabled": { "type": "boolean" },
+        "syncIntervalMinutes": { "type": "integer" },
+        "lastSyncAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "providerName", "apiConfigured", "autoSyncEnabled", "syncIntervalMinutes", "updatedAt"]
+    },
+    "SynchronizationLog": {
+      "title": "SynchronizationLog",
+      "description": "Execution and error log for data sync, prediction generation, and verification runs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobType": { "type": "string", "enum": ["sync_fixtures", "sync_standings", "run_analysis", "verify_results", "config_update"] },
+        "status": { "type": "string", "enum": ["success", "partial", "error"] },
+        "message": { "type": "string", "maxLength": 600 },
+        "itemsProcessed": { "type": "integer" },
+        "executedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["id", "jobType", "status", "message", "itemsProcessed", "executedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/competitions/{competitionId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "Tracked football competitions catalog."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Football teams and league table summary."
+    },
+    "/fixtures/{fixtureId}": {
+      "schema": { "$ref": "#/entities/Fixture" },
+      "description": "Scheduled, live, and completed football fixtures."
+    },
+    "/team_form/{formId}": {
+      "schema": { "$ref": "#/entities/TeamForm" },
+      "description": "Recent five-match form snapshots per fixture."
+    },
+    "/head_to_head/{h2hId}": {
+      "schema": { "$ref": "#/entities/HeadToHead" },
+      "description": "Head-to-head encounter statistics."
+    },
+    "/match_statistics/{statId}": {
+      "schema": { "$ref": "#/entities/MatchStatistics" },
+      "description": "Offensive/defensive indices and complementary factors."
+    },
+    "/predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/Prediction" },
+      "description": "Immutable published statistical predictions."
+    },
+    "/ai_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/AiAnalysis" },
+      "description": "Gemini tactical analytical reports."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/Result" },
+      "description": "Verified official match scores."
+    },
+    "/prediction_audit/{auditId}": {
+      "schema": { "$ref": "#/entities/PredictionAudit" },
+      "description": "Post-match prediction verification outcomes and Brier scores."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized platform administrators."
+    },
+    "/system_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Operational sync and provider status metadata."
+    },
+    "/synchronization_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SynchronizationLog" },
+      "description": "Operational synchronization and pipeline audit logs."
+    }
+  }
+}

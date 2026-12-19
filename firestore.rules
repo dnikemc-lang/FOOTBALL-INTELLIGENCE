@@ -1,0 +1,423 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'dnikemc@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidCompetition(data) {
+      return data.keys().hasAll(['id', 'apiLeagueId', 'name', 'slug', 'country', 'type', 'season', 'enabled', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'apiLeagueId', 'name', 'slug', 'country', 'type', 'season', 'logo', 'enabled', 'isPublic', 'priority', 'standingsCount', 'updatedAt'])
+        && isValidId(data.id)
+        && data.apiLeagueId is int && data.apiLeagueId > 0
+        && isStr(data.name, 1, 120)
+        && isStr(data.slug, 1, 80) && data.slug.matches('^[a-z0-9\\-]+$')
+        && isStr(data.country, 1, 80)
+        && data.type in ['League', 'Cup']
+        && data.season is int && data.season >= 2000 && data.season <= 2100
+        && data.enabled is bool
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('logo' in data) || isStr(data.logo, 0, 500))
+        && (!('priority' in data) || (data.priority is int && data.priority >= 0 && data.priority <= 1000))
+        && (!('standingsCount' in data) || (data.standingsCount is int && data.standingsCount >= 0 && data.standingsCount <= 200));
+    }
+
+    function isValidTeam(data) {
+      return data.keys().hasAll(['id', 'apiTeamId', 'name', 'competitionId', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'apiTeamId', 'name', 'code', 'country', 'logo', 'venueName', 'competitionId', 'leagueRank', 'points', 'played', 'wins', 'draws', 'losses', 'goalsFor', 'goalsAgainst', 'goalDiff', 'form', 'isPublic', 'updatedAt'])
+        && isValidId(data.id)
+        && data.apiTeamId is int && data.apiTeamId > 0
+        && isStr(data.name, 1, 120)
+        && isValidId(data.competitionId)
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('code' in data) || isStr(data.code, 0, 16))
+        && (!('country' in data) || isStr(data.country, 0, 80))
+        && (!('logo' in data) || isStr(data.logo, 0, 500))
+        && (!('venueName' in data) || isStr(data.venueName, 0, 140))
+        && (!('leagueRank' in data) || (data.leagueRank is int && data.leagueRank >= 0 && data.leagueRank <= 200))
+        && (!('points' in data) || (data.points is int && data.points >= 0 && data.points <= 500))
+        && (!('played' in data) || (data.played is int && data.played >= 0 && data.played <= 200))
+        && (!('wins' in data) || (data.wins is int && data.wins >= 0 && data.wins <= 200))
+        && (!('draws' in data) || (data.draws is int && data.draws >= 0 && data.draws <= 200))
+        && (!('losses' in data) || (data.losses is int && data.losses >= 0 && data.losses <= 200))
+        && (!('goalsFor' in data) || (data.goalsFor is int && data.goalsFor >= 0 && data.goalsFor <= 500))
+        && (!('goalsAgainst' in data) || (data.goalsAgainst is int && data.goalsAgainst >= 0 && data.goalsAgainst <= 500))
+        && (!('goalDiff' in data) || (data.goalDiff is int && data.goalDiff >= -500 && data.goalDiff <= 500))
+        && (!('form' in data) || isStr(data.form, 0, 20));
+    }
+
+    function isValidFixture(data) {
+      return data.keys().hasAll(['id', 'apiFixtureId', 'slug', 'competitionId', 'competitionName', 'kickoffIso', 'dateKey', 'statusShort', 'stateCategory', 'homeTeamId', 'homeTeamName', 'awayTeamId', 'awayTeamName', 'hasPrediction', 'hasAnalysis', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'apiFixtureId', 'slug', 'competitionId', 'competitionName', 'competitionLogo', 'season', 'round', 'kickoffIso', 'dateKey', 'statusShort', 'statusLong', 'elapsed', 'stateCategory', 'homeTeamId', 'homeTeamName', 'homeTeamLogo', 'awayTeamId', 'awayTeamName', 'awayTeamLogo', 'venue', 'goalsHome', 'goalsAway', 'halftimeHome', 'halftimeAway', 'hasPrediction', 'hasAnalysis', 'isPublic', 'updatedAt'])
+        && isValidId(data.id)
+        && data.apiFixtureId is int && data.apiFixtureId > 0
+        && isStr(data.slug, 1, 160) && data.slug.matches('^[a-z0-9\\-]+$')
+        && isValidId(data.competitionId)
+        && isStr(data.competitionName, 1, 120)
+        && isStr(data.kickoffIso, 10, 40)
+        && isStr(data.dateKey, 10, 16) && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isStr(data.statusShort, 1, 12)
+        && data.stateCategory in ['scheduled', 'live', 'finished', 'postponed', 'cancelled']
+        && isValidId(data.homeTeamId)
+        && isStr(data.homeTeamName, 1, 120)
+        && isValidId(data.awayTeamId)
+        && isStr(data.awayTeamName, 1, 120)
+        && data.hasPrediction is bool
+        && data.hasAnalysis is bool
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('competitionLogo' in data) || isStr(data.competitionLogo, 0, 500))
+        && (!('season' in data) || (data.season is int && data.season >= 2000 && data.season <= 2100))
+        && (!('round' in data) || isStr(data.round, 0, 100))
+        && (!('statusLong' in data) || isStr(data.statusLong, 0, 80))
+        && (!('elapsed' in data) || data.elapsed == null || (data.elapsed is int && data.elapsed >= 0 && data.elapsed <= 150))
+        && (!('homeTeamLogo' in data) || isStr(data.homeTeamLogo, 0, 500))
+        && (!('awayTeamLogo' in data) || isStr(data.awayTeamLogo, 0, 500))
+        && (!('venue' in data) || isStr(data.venue, 0, 140))
+        && (!('goalsHome' in data) || data.goalsHome == null || (data.goalsHome is int && data.goalsHome >= 0 && data.goalsHome <= 50))
+        && (!('goalsAway' in data) || data.goalsAway == null || (data.goalsAway is int && data.goalsAway >= 0 && data.goalsAway <= 50))
+        && (!('halftimeHome' in data) || data.halftimeHome == null || (data.halftimeHome is int && data.halftimeHome >= 0 && data.halftimeHome <= 50))
+        && (!('halftimeAway' in data) || data.halftimeAway == null || (data.halftimeAway is int && data.halftimeAway >= 0 && data.halftimeAway <= 50));
+    }
+
+    function isValidTeamForm(data) {
+      return data.keys().hasAll(['id', 'teamId', 'fixtureId', 'sampleSize', 'wins', 'draws', 'losses', 'goalsFor', 'goalsAgainst', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'teamId', 'fixtureId', 'side', 'sampleSize', 'wins', 'draws', 'losses', 'goalsFor', 'goalsAgainst', 'avgGoalsFor', 'avgGoalsAgainst', 'homeWins', 'homeDraws', 'homeLosses', 'awayWins', 'awayDraws', 'awayLosses', 'last5Codes', 'recentMatches', 'isPublic', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.teamId)
+        && isValidId(data.fixtureId)
+        && data.sampleSize is int && data.sampleSize >= 0 && data.sampleSize <= 50
+        && data.wins is int && data.wins >= 0 && data.wins <= 50
+        && data.draws is int && data.draws >= 0 && data.draws <= 50
+        && data.losses is int && data.losses >= 0 && data.losses <= 50
+        && data.goalsFor is int && data.goalsFor >= 0 && data.goalsFor <= 300
+        && data.goalsAgainst is int && data.goalsAgainst >= 0 && data.goalsAgainst <= 300
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('side' in data) || data.side in ['home', 'away'])
+        && (!('avgGoalsFor' in data) || (data.avgGoalsFor is number && data.avgGoalsFor >= 0 && data.avgGoalsFor <= 20))
+        && (!('avgGoalsAgainst' in data) || (data.avgGoalsAgainst is number && data.avgGoalsAgainst >= 0 && data.avgGoalsAgainst <= 20))
+        && (!('homeWins' in data) || (data.homeWins is int && data.homeWins >= 0 && data.homeWins <= 50))
+        && (!('homeDraws' in data) || (data.homeDraws is int && data.homeDraws >= 0 && data.homeDraws <= 50))
+        && (!('homeLosses' in data) || (data.homeLosses is int && data.homeLosses >= 0 && data.homeLosses <= 50))
+        && (!('awayWins' in data) || (data.awayWins is int && data.awayWins >= 0 && data.awayWins <= 50))
+        && (!('awayDraws' in data) || (data.awayDraws is int && data.awayDraws >= 0 && data.awayDraws <= 50))
+        && (!('awayLosses' in data) || (data.awayLosses is int && data.awayLosses >= 0 && data.awayLosses <= 50))
+        && (!('last5Codes' in data) || isStringList(data.last5Codes, 5))
+        && (!('recentMatches' in data) || (data.recentMatches is list && data.recentMatches.size() <= 10 && (data.recentMatches.size() == 0 || data.recentMatches[0] is map)));
+    }
+
+    function isValidHeadToHead(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'totalMatches', 'homeWins', 'awayWins', 'draws', 'avgGoals', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'totalMatches', 'homeWins', 'awayWins', 'draws', 'avgGoals', 'recentScores', 'trendSummary', 'recencyCaution', 'isPublic', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && data.totalMatches is int && data.totalMatches >= 0 && data.totalMatches <= 100
+        && data.homeWins is int && data.homeWins >= 0 && data.homeWins <= 100
+        && data.awayWins is int && data.awayWins >= 0 && data.awayWins <= 100
+        && data.draws is int && data.draws >= 0 && data.draws <= 100
+        && data.avgGoals is number && data.avgGoals >= 0 && data.avgGoals <= 20
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('trendSummary' in data) || isStr(data.trendSummary, 0, 500))
+        && (!('recencyCaution' in data) || isStr(data.recencyCaution, 0, 300))
+        && (!('recentScores' in data) || (data.recentScores is list && data.recentScores.size() <= 10 && (data.recentScores.size() == 0 || data.recentScores[0] is map)));
+    }
+
+    function isValidMatchStatistics(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'dataReliability', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'dataReliability', 'reliabilityReason', 'homeAttackIndex', 'homeDefenseIndex', 'awayAttackIndex', 'awayDefenseIndex', 'homeConsistency', 'awayConsistency', 'injuriesHome', 'injuriesAway', 'injuriesCountHome', 'injuriesCountAway', 'restDaysHome', 'restDaysAway', 'competitionWeight', 'isPublic', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && data.dataReliability in ['HIGH', 'MEDIUM', 'INSUFFICIENT']
+        && data.isPublic is bool
+        && isStr(data.updatedAt, 10, 40)
+        && (!('reliabilityReason' in data) || isStr(data.reliabilityReason, 0, 400))
+        && (!('homeAttackIndex' in data) || data.homeAttackIndex is number)
+        && (!('homeDefenseIndex' in data) || data.homeDefenseIndex is number)
+        && (!('awayAttackIndex' in data) || data.awayAttackIndex is number)
+        && (!('awayDefenseIndex' in data) || data.awayDefenseIndex is number)
+        && (!('homeConsistency' in data) || data.homeConsistency is number)
+        && (!('awayConsistency' in data) || data.awayConsistency is number)
+        && (!('injuriesCountHome' in data) || (data.injuriesCountHome is int && data.injuriesCountHome >= 0 && data.injuriesCountHome <= 50))
+        && (!('injuriesCountAway' in data) || (data.injuriesCountAway is int && data.injuriesCountAway >= 0 && data.injuriesCountAway <= 50))
+        && (!('restDaysHome' in data) || data.restDaysHome == null || data.restDaysHome is number)
+        && (!('restDaysAway' in data) || data.restDaysAway == null || data.restDaysAway is number)
+        && (!('competitionWeight' in data) || data.competitionWeight is number)
+        && (!('injuriesHome' in data) || isStringList(data.injuriesHome, 30))
+        && (!('injuriesAway' in data) || isStringList(data.injuriesAway, 30));
+    }
+
+    function isValidPrediction(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'competitionId', 'modelVersion', 'status', 'expectedGoalsHome', 'expectedGoalsAway', 'probHome', 'probDraw', 'probAway', 'predicted1X2', 'publishedAt', 'kickoffIso', 'isPublic', 'createdByUid'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'competitionId', 'competitionName', 'homeTeamName', 'awayTeamName', 'modelVersion', 'status', 'insufficientReason', 'expectedGoalsHome', 'expectedGoalsAway', 'probHome', 'probDraw', 'probAway', 'doubleChance', 'overUnder', 'btts', 'indicativeScore', 'topScores', 'halftime1X2', 'dataSummary', 'publishedAt', 'kickoffIso', 'isPublic', 'createdByUid'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && isValidId(data.competitionId)
+        && (!('competitionName' in data) || isStr(data.competitionName, 0, 120))
+        && (!('homeTeamName' in data) || isStr(data.homeTeamName, 0, 120))
+        && (!('awayTeamName' in data) || isStr(data.awayTeamName, 0, 120))
+        && isStr(data.modelVersion, 1, 32)
+        && data.status in ['published', 'insufficient_data']
+        && data.expectedGoalsHome is number && data.expectedGoalsHome >= 0 && data.expectedGoalsHome <= 10
+        && data.expectedGoalsAway is number && data.expectedGoalsAway >= 0 && data.expectedGoalsAway <= 10
+        && data.probHome is number && data.probHome >= 0 && data.probHome <= 100
+        && data.probDraw is number && data.probDraw >= 0 && data.probDraw <= 100
+        && data.probAway is number && data.probAway >= 0 && data.probAway <= 100
+        && data.predicted1X2 in ['1', 'X', '2', 'INSUFFICIENT']
+        && isStr(data.publishedAt, 10, 40)
+        && isStr(data.kickoffIso, 10, 40)
+        && data.isPublic is bool
+        && data.createdByUid == request.auth.uid
+        && (!('indicativeScore' in data) || isStr(data.indicativeScore, 0, 16))
+        && (!('insufficientReason' in data) || isStr(data.insufficientReason, 0, 300))
+        && (!('doubleChance' in data) || data.doubleChance is map)
+        && (!('overUnder' in data) || data.overUnder is map)
+        && (!('btts' in data) || data.btts is map)
+        && (!('halftime1X2' in data) || data.halftime1X2 is map)
+        && (!('dataSummary' in data) || data.dataSummary is map)
+        && (!('topScores' in data) || (data.topScores is list && data.topScores.size() <= 10 && (data.topScores.size() == 0 || data.topScores[0] is map)));
+    }
+
+    function isValidAiAnalysis(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'modelUsed', 'matchPresentation', 'conclusion', 'isPublic', 'generatedAt'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'modelUsed', 'matchPresentation', 'formAnalysis', 'tacticalComparison', 'h2hAnalysis', 'favorableFactorsHome', 'favorableFactorsAway', 'uncertaintyFactors', 'possibleScenarios', 'conclusion', 'isPublic', 'generatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && isStr(data.modelUsed, 1, 64)
+        && isStr(data.matchPresentation, 1, 3000)
+        && isStr(data.conclusion, 1, 3000)
+        && data.isPublic is bool
+        && isStr(data.generatedAt, 10, 40)
+        && (!('formAnalysis' in data) || isStr(data.formAnalysis, 0, 3000))
+        && (!('tacticalComparison' in data) || isStr(data.tacticalComparison, 0, 3000))
+        && (!('h2hAnalysis' in data) || isStr(data.h2hAnalysis, 0, 3000))
+        && (!('favorableFactorsHome' in data) || isStringList(data.favorableFactorsHome, 10))
+        && (!('favorableFactorsAway' in data) || isStringList(data.favorableFactorsAway, 10))
+        && (!('uncertaintyFactors' in data) || isStringList(data.uncertaintyFactors, 10))
+        && (!('possibleScenarios' in data) || isStringList(data.possibleScenarios, 10));
+    }
+
+    function isValidResult(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'competitionId', 'statusShort', 'verifiedAt', 'isPublic'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'competitionId', 'statusShort', 'statusLong', 'goalsHome', 'goalsAway', 'halftimeHome', 'halftimeAway', 'verifiedAt', 'isPublic'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && isValidId(data.competitionId)
+        && isStr(data.statusShort, 1, 12)
+        && isStr(data.verifiedAt, 10, 40)
+        && data.isPublic is bool
+        && (!('statusLong' in data) || isStr(data.statusLong, 0, 80))
+        && (!('goalsHome' in data) || data.goalsHome == null || (data.goalsHome is int && data.goalsHome >= 0 && data.goalsHome <= 50))
+        && (!('goalsAway' in data) || data.goalsAway == null || (data.goalsAway is int && data.goalsAway >= 0 && data.goalsAway <= 50))
+        && (!('halftimeHome' in data) || data.halftimeHome == null || (data.halftimeHome is int && data.halftimeHome >= 0 && data.halftimeHome <= 50))
+        && (!('halftimeAway' in data) || data.halftimeAway == null || (data.halftimeAway is int && data.halftimeAway >= 0 && data.halftimeAway <= 50));
+    }
+
+    function isValidPredictionAudit(data) {
+      return data.keys().hasAll(['id', 'fixtureId', 'predictionId', 'competitionId', 'dateKey', 'overallStatus', 'evaluatedAt', 'isPublic'])
+        && data.keys().hasOnly(['id', 'fixtureId', 'predictionId', 'competitionId', 'competitionName', 'homeTeamName', 'awayTeamName', 'dateKey', 'kickoffIso', 'officialScore', 'predicted1X2', 'probHome', 'probDraw', 'probAway', 'overallStatus', 'marketResults', 'brierScore1X2', 'evaluatedAt', 'isPublic'])
+        && isValidId(data.id)
+        && isValidId(data.fixtureId)
+        && isValidId(data.predictionId)
+        && isValidId(data.competitionId)
+        && (!('competitionName' in data) || isStr(data.competitionName, 0, 120))
+        && (!('homeTeamName' in data) || isStr(data.homeTeamName, 0, 120))
+        && (!('awayTeamName' in data) || isStr(data.awayTeamName, 0, 120))
+        && isStr(data.dateKey, 10, 16) && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('kickoffIso' in data) || isStr(data.kickoffIso, 0, 40))
+        && (!('officialScore' in data) || data.officialScore == null || isStr(data.officialScore, 0, 20))
+        && (!('predicted1X2' in data) || data.predicted1X2 in ['1', 'X', '2', 'INSUFFICIENT'])
+        && (!('probHome' in data) || (data.probHome is number && data.probHome >= 0 && data.probHome <= 100))
+        && (!('probDraw' in data) || (data.probDraw is number && data.probDraw >= 0 && data.probDraw <= 100))
+        && (!('probAway' in data) || (data.probAway is number && data.probAway >= 0 && data.probAway <= 100))
+        && data.overallStatus in ['VALIDÉE', 'ÉCHOUÉE', 'EN ATTENTE', 'ANNULÉE', 'NON ÉVALUABLE']
+        && isStr(data.evaluatedAt, 10, 40)
+        && data.isPublic is bool
+        && (!('marketResults' in data) || data.marketResults is map)
+        && (!('brierScore1X2' in data) || data.brierScore1X2 == null || (data.brierScore1X2 is number && data.brierScore1X2 >= 0 && data.brierScore1X2 <= 2));
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'active', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'active', 'createdAt'])
+        && isStr(data.uid, 1, 128)
+        && isStr(data.email, 3, 160)
+        && data.role in ['super_admin', 'analyst_admin']
+        && data.active is bool
+        && isStr(data.createdAt, 10, 40)
+        && (!('displayName' in data) || isStr(data.displayName, 0, 120));
+    }
+
+    function isValidSystemSettings(data) {
+      return data.keys().hasAll(['id', 'providerName', 'apiConfigured', 'autoSyncEnabled', 'syncIntervalMinutes', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerName', 'apiBaseUrl', 'apiConfigured', 'maskedApiKey', 'autoSyncEnabled', 'syncIntervalMinutes', 'lastSyncAt', 'quotaRemaining', 'quotaLimit', 'updatedAt'])
+        && isValidId(data.id)
+        && isStr(data.providerName, 1, 64)
+        && data.apiConfigured is bool
+        && data.autoSyncEnabled is bool
+        && data.syncIntervalMinutes is int && data.syncIntervalMinutes >= 5 && data.syncIntervalMinutes <= 1440
+        && isStr(data.updatedAt, 10, 40)
+        && (!('maskedApiKey' in data) || isStr(data.maskedApiKey, 0, 32))
+        && (!('apiBaseUrl' in data) || isStr(data.apiBaseUrl, 0, 200))
+        && (!('lastSyncAt' in data) || data.lastSyncAt == null || isStr(data.lastSyncAt, 0, 40))
+        && (!('quotaRemaining' in data) || data.quotaRemaining == null || (data.quotaRemaining is int && data.quotaRemaining >= 0))
+        && (!('quotaLimit' in data) || data.quotaLimit == null || (data.quotaLimit is int && data.quotaLimit >= 0));
+    }
+
+    function isValidSyncLog(data) {
+      return data.keys().hasAll(['id', 'jobType', 'status', 'message', 'itemsProcessed', 'executedByUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'jobType', 'status', 'message', 'itemsProcessed', 'errorDetail', 'executedByUid', 'createdAt'])
+        && isValidId(data.id)
+        && data.jobType in ['sync_fixtures', 'sync_standings', 'run_analysis', 'verify_results', 'config_update']
+        && data.status in ['success', 'partial', 'error']
+        && isStr(data.message, 1, 600)
+        && data.itemsProcessed is int && data.itemsProcessed >= 0
+        && data.executedByUid == request.auth.uid
+        && isStr(data.createdAt, 10, 40)
+        && (!('errorDetail' in data) || isStr(data.errorDetail, 0, 1000));
+    }
+
+    // 4. Connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // 5. Public Intelligence Collections (publicly readable when isPublic == true; admin-managed writes)
+    match /competitions/{competitionId} {
+      allow get: if isValidId(competitionId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(competitionId) && isValidCompetition(incoming()) && incoming().id == competitionId;
+      allow delete: if isAdmin() && isValidId(competitionId);
+    }
+
+    match /teams/{teamId} {
+      allow get: if isValidId(teamId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(teamId) && isValidTeam(incoming()) && incoming().id == teamId;
+      allow delete: if isAdmin() && isValidId(teamId);
+    }
+
+    match /fixtures/{fixtureId} {
+      allow get: if isValidId(fixtureId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(fixtureId) && isValidFixture(incoming()) && incoming().id == fixtureId;
+      allow delete: if isAdmin() && isValidId(fixtureId);
+    }
+
+    match /team_form/{formId} {
+      allow get: if isValidId(formId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(formId) && isValidTeamForm(incoming()) && incoming().id == formId;
+      allow delete: if isAdmin() && isValidId(formId);
+    }
+
+    match /head_to_head/{h2hId} {
+      allow get: if isValidId(h2hId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(h2hId) && isValidHeadToHead(incoming()) && incoming().id == h2hId;
+      allow delete: if isAdmin() && isValidId(h2hId);
+    }
+
+    match /match_statistics/{statId} {
+      allow get: if isValidId(statId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(statId) && isValidMatchStatistics(incoming()) && incoming().id == statId;
+      allow delete: if isAdmin() && isValidId(statId);
+    }
+
+    // Predictions are STRICTLY IMMUTABLE once published (no updates or deletes allowed)
+    match /predictions/{predictionId} {
+      allow get: if isValidId(predictionId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isAdmin() && isValidId(predictionId) && isValidPrediction(incoming()) && incoming().id == predictionId;
+      allow update, delete: if false;
+    }
+
+    match /ai_analyses/{analysisId} {
+      allow get: if isValidId(analysisId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(analysisId) && isValidAiAnalysis(incoming()) && incoming().id == analysisId;
+      allow delete: if isAdmin() && isValidId(analysisId);
+    }
+
+    match /results/{resultId} {
+      allow get: if isValidId(resultId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(resultId) && isValidResult(incoming()) && incoming().id == resultId;
+      allow delete: if isAdmin() && isValidId(resultId);
+    }
+
+    match /prediction_audit/{auditId} {
+      allow get: if isValidId(auditId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(auditId) && isValidPredictionAudit(incoming()) && incoming().id == auditId;
+      allow delete: if isAdmin() && isValidId(auditId);
+    }
+
+    // 6. Private Admin & Operational Collections
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isEmailVerified() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming()) && incoming().uid == adminId;
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+
+    match /system_settings/{settingId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSystemSettings(incoming()) && incoming().id == settingId;
+      allow delete: if false;
+    }
+
+    match /synchronization_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidSyncLog(incoming()) && incoming().id == logId;
+      allow update, delete: if false;
+    }
+  }
+}

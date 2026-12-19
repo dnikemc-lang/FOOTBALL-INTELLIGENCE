@@ -1,0 +1,6 @@
+{
+  "name": "FOOTBALL INTELLIGENCE AI",
+  "description": "Plateforme professionnelle d'analyse statistique du football, modélisation de Poisson, interprétation Gemini et vérification automatisée des prédictions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
