@@ -21,6 +21,7 @@ import {
   type AggregatedPerformance,
 } from '../engine/verification';
 import {
+  fetchProviderHealth,
   fetchPublicCalendarFromApi,
   fetchPublicDashboardData,
 } from '../services/firestoreData';
@@ -174,9 +175,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     try {
       const [bundle, healthRes] = await Promise.all([
         fetchPublicDashboardData(),
-        fetch('/api/health')
-          .then((r) => (r.ok ? (r.json() as Promise<ProviderHealth>) : null))
-          .catch(() => null),
+        fetchProviderHealth<ProviderHealth>(),
       ]);
       setCompetitions(bundle.competitions);
       setFirestoreFixtures(bundle.fixtures);

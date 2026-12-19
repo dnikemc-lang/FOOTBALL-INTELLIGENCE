@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import { TeamCrest } from '../components/TeamCrest';
+import { fetchExpertMemory } from '../services/firestoreData';
 import type {
   ExpertMemorySnapshot,
   ExpertRiskLevel,
@@ -215,9 +216,8 @@ export function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/public/memory')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: ExpertMemorySnapshot | null) => {
+    fetchExpertMemory()
+      .then((data) => {
         if (active && data) setMemory(data);
       })
       .catch(() => {});

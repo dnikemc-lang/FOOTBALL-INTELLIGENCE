@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import { usePlatform } from '../context/PlatformContext';
+import { fetchExpertMemory } from '../services/firestoreData';
 import type { ExpertMemorySnapshot } from '../types/football';
 
 export function PerformancePage() {
@@ -23,9 +24,8 @@ export function PerformancePage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/public/memory')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: ExpertMemorySnapshot | null) => {
+    fetchExpertMemory()
+      .then((data) => {
         if (active && data) setMemory(data);
       })
       .catch(() => {});

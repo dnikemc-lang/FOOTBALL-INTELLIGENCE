@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PlatformProvider } from './context/PlatformContext';
@@ -12,7 +12,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <PlatformProvider>
-        <BrowserRouter>
+        <HashRouter>
           <Layout>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
@@ -25,7 +25,7 @@ export default function App() {
               <Route path="*" element={<DashboardPage />} />
             </Routes>
           </Layout>
-        </BrowserRouter>
+        </HashRouter>
       </PlatformProvider>
     </ErrorBoundary>
   );

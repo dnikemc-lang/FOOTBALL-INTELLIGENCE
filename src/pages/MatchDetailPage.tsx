@@ -28,6 +28,8 @@ import {
 } from 'recharts';
 import {
   fetchMatchDetailBundle,
+  isStaticApiUnavailable,
+  resolvePublicApiUrl,
   type MatchDetailBundle,
 } from '../services/firestoreData';
 import { TeamCrest } from '../components/TeamCrest';
@@ -96,11 +98,22 @@ export function MatchDetailPage() {
     setAiBusy(true);
     setAiError(null);
     try {
-      const res = await fetch('/api/public/analyze', {
+      if (isStaticApiUnavailable()) {
+        throw new Error(
+          "La recherche web en direct nécessite le serveur Node.js actif. Les calculs statistiques Poisson, le verdict faible risque, l'enjeu classement et les confrontations restent entièrement disponibles en temps réel."
+        );
+      }
+      const res = await fetch(resolvePublicApiUrl('/api/public/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fixtureId: bundle.fixture.id }),
       });
+      const ct = res.headers.get('content-type') ?? '';
+      if (!ct.includes('application/json')) {
+        throw new Error(
+          "La recherche web en direct nécessite le serveur Node.js actif. Les calculs statistiques Poisson, le verdict faible risque, l'enjeu classement et les confrontations restent entièrement disponibles en temps réel."
+        );
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(

@@ -200,6 +200,20 @@ async function createAppServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  // Read-only CORS for public endpoints so static hosts can optionally query VITE_PUBLIC_API_BASE
+  const allowPublicCors = (req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  };
+  app.use('/api/health', allowPublicCors);
+  app.use('/api/public', allowPublicCors);
+
   // Public health & readiness (no secrets exposed)
   app.get('/api/health', (_req, res) => {
     const summary = getPublicProviderSummary();

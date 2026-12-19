@@ -14,10 +14,16 @@ import { DEFAULT_COMPETITIONS_CATALOG } from '../data/competitionsCatalog';
 import { DEFAULT_TEAMS_BY_COMPETITION } from '../data/teamsCatalog';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { EngineOutput } from '../engine/poisson';
+import {
+  fetchEspnClientCalendar,
+  fetchEspnClientMatchDetail,
+  getClientLearningSnapshot,
+} from './espnClientFallback';
 import type {
   AdminUser,
   AiAnalysis,
   Competition,
+  ExpertMemorySnapshot,
   Fixture,
   HeadToHead,
   MatchResult,
@@ -37,16 +43,84 @@ export interface PublicCalendarResponse {
   dayCounts: Record<string, number>;
 }
 
+const PUBLIC_API_BASE = (
+  import.meta.env.VITE_PUBLIC_API_BASE as string | undefined
+)
+  ?.trim()
+  .replace(/\/+$/, '') ?? '';
+
+let relativeApiUnavailable =
+  typeof window !== 'undefined' &&
+  !PUBLIC_API_BASE &&
+  window.location.hostname.endsWith('.github.io');
+
+export function resolvePublicApiUrl(path: string): string {
+  return PUBLIC_API_BASE ? `${PUBLIC_API_BASE}${path}` : path;
+}
+
+export function isStaticApiUnavailable(): boolean {
+  return relativeApiUnavailable;
+}
+
+function isJsonResponse(res: Response): boolean {
+  const ct = res.headers.get('content-type') ?? '';
+  return ct.includes('application/json');
+}
+
+function markApiUnavailableIfMissing(res: Response): void {
+  if (!PUBLIC_API_BASE && (res.status === 404 || !isJsonResponse(res))) {
+    relativeApiUnavailable = true;
+  }
+}
+
+export async function fetchProviderHealth<T>(): Promise<T | null> {
+  if (relativeApiUnavailable) return null;
+  try {
+    const res = await fetch(resolvePublicApiUrl('/api/health'));
+    if (res.ok && isJsonResponse(res)) {
+      return (await res.json()) as T;
+    }
+    markApiUnavailableIfMissing(res);
+  } catch {
+    if (!PUBLIC_API_BASE) relativeApiUnavailable = true;
+  }
+  return null;
+}
+
 export async function fetchPublicCalendarFromApi(
   dateKey: string
 ): Promise<PublicCalendarResponse> {
-  const res = await fetch(
-    `/api/public/calendar?date=${encodeURIComponent(dateKey)}`
-  );
-  if (!res.ok) {
-    throw new Error('Impossible de charger le calendrier des matchs.');
+  if (!relativeApiUnavailable) {
+    try {
+      const res = await fetch(
+        resolvePublicApiUrl(
+          `/api/public/calendar?date=${encodeURIComponent(dateKey)}`
+        )
+      );
+      if (res.ok && isJsonResponse(res)) {
+        return (await res.json()) as PublicCalendarResponse;
+      }
+      markApiUnavailableIfMissing(res);
+    } catch {
+      if (!PUBLIC_API_BASE) relativeApiUnavailable = true;
+    }
   }
-  return (await res.json()) as PublicCalendarResponse;
+  return fetchEspnClientCalendar(dateKey);
+}
+
+export async function fetchExpertMemory(): Promise<ExpertMemorySnapshot> {
+  if (!relativeApiUnavailable) {
+    try {
+      const res = await fetch(resolvePublicApiUrl('/api/public/memory'));
+      if (res.ok && isJsonResponse(res)) {
+        return (await res.json()) as ExpertMemorySnapshot;
+      }
+      markApiUnavailableIfMissing(res);
+    } catch {
+      if (!PUBLIC_API_BASE) relativeApiUnavailable = true;
+    }
+  }
+  return getClientLearningSnapshot();
 }
 
 export interface PublicDashboardBundle {
@@ -76,8 +150,8 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
         .map((d) => d.data() as Competition)
         .sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
     }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'competitions');
+  } catch {
+    // Keep bundled catalog if Firestore is unavailable on external static host
   }
 
   let fixtures: Fixture[] = [];
@@ -91,8 +165,8 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
     fixtures = fixSnap.docs
       .map((d) => d.data() as Fixture)
       .sort((a, b) => a.kickoffIso.localeCompare(b.kickoffIso));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'fixtures');
+  } catch {
+    // Live ESPN feed populates fixtures seamlessly
   }
 
   let predictions: Prediction[] = [];
@@ -106,8 +180,8 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
     predictions = predSnap.docs
       .map((d) => d.data() as Prediction)
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'predictions');
+  } catch {
+    // Live Poisson predictions populate seamlessly
   }
 
   let audits: PredictionAudit[] = [];
@@ -121,8 +195,8 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
     audits = auditSnap.docs
       .map((d) => d.data() as PredictionAudit)
       .sort((a, b) => b.evaluatedAt.localeCompare(a.evaluatedAt));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'prediction_audit');
+  } catch {
+    // Memory snapshot provides audit history on static hosts
   }
 
   let results: MatchResult[] = [];
@@ -136,8 +210,8 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
     results = resSnap.docs
       .map((d) => d.data() as MatchResult)
       .sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'results');
+  } catch {
+    // Live ESPN feed supplies current scores
   }
 
   return { competitions, fixtures, predictions, audits, results };
@@ -161,8 +235,8 @@ export async function fetchCompetitionTeams(
     );
     const snap = await getDocs(q);
     firestoreTeams = snap.docs.map((d) => d.data() as Team);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'teams');
+  } catch {
+    // Keep bundled teams catalog if Firestore is unavailable on external static host
   }
 
   const byApiTeamId = new Map<number, Team>();
@@ -226,13 +300,24 @@ export async function fetchMatchDetailBundle(
   }
 
   if (!fixture) {
-    try {
-      const res = await fetch(
-        `/api/public/match/${encodeURIComponent(idOrSlug)}`
-      );
-      if (res.ok) {
-        return (await res.json()) as MatchDetailBundle;
+    if (!relativeApiUnavailable) {
+      try {
+        const res = await fetch(
+          resolvePublicApiUrl(
+            `/api/public/match/${encodeURIComponent(idOrSlug)}`
+          )
+        );
+        if (res.ok && isJsonResponse(res)) {
+          return (await res.json()) as MatchDetailBundle;
+        }
+        markApiUnavailableIfMissing(res);
+      } catch {
+        if (!PUBLIC_API_BASE) relativeApiUnavailable = true;
       }
+    }
+    try {
+      const fallback = await fetchEspnClientMatchDetail(idOrSlug);
+      if (fallback) return fallback;
     } catch {
       // Return empty bundle below if not found anywhere
     }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, History, Search } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
+import { fetchExpertMemory } from '../services/firestoreData';
 import type { ExpertMemorySnapshot, VerificationStatus } from '../types/football';
 
 const STATUS_OPTIONS: Array<'ALL' | VerificationStatus> = [
@@ -43,9 +44,8 @@ export function HistoryPage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/public/memory')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: ExpertMemorySnapshot | null) => {
+    fetchExpertMemory()
+      .then((data) => {
         if (active && data) setMemory(data);
       })
       .catch(() => {});
