@@ -66,6 +66,23 @@ const BIG_MATCH_CLUBS = new Set([
   'Bayer Leverkusen',
   'RB Leipzig',
   'VfB Stuttgart',
+  'FC Porto',
+  'Benfica',
+  'Sporting CP',
+  'Braga',
+  'PSV Eindhoven',
+  'Ajax Amsterdam',
+  'Feyenoord Rotterdam',
+  'AZ Alkmaar',
+  'FC Twente',
+  'Galatasaray',
+  'Fenerbahce',
+  'Besiktas',
+  'Trabzonspor',
+  'Al Hilal',
+  'Al Nassr',
+  'Al Ittihad',
+  'Al Ahli',
 ]);
 
 function getTodayParisKey(): string {
@@ -1237,7 +1254,7 @@ export function DashboardPage() {
             <Trophy className="w-4 h-4 text-emerald-400" />
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Consultez les 8 grandes compétitions suivies (Premier League, Ligue 1, Champions League, La Liga, Serie A, Bundesliga...) et leurs 204 clubs.
+            Consultez les {competitions.length} grandes compétitions suivies (Premier League, Ligue 1, Champions League, La Liga, Serie A, Bundesliga, Primeira Liga, Eredivisie, Süper Lig, LaLiga 2, Saudi Pro League...) et leurs 298 clubs.
           </p>
           <Link
             to="/competitions"

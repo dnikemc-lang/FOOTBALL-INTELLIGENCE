@@ -6,6 +6,7 @@ interface RawCatalogTeam {
   code: string;
   country: string;
   venueName: string;
+  logo?: string;
 }
 
 function buildLeagueTeams(
@@ -18,7 +19,8 @@ function buildLeagueTeams(
     name: item.name,
     code: item.code,
     country: item.country,
-    logo: `https://media.api-sports.io/football/teams/${item.apiTeamId}.png`,
+    logo:
+      item.logo || `https://media.api-sports.io/football/teams/${item.apiTeamId}.png`,
     venueName: item.venueName,
     competitionId,
     isPublic: true,
@@ -253,6 +255,115 @@ const CONFERENCE_LEAGUE_TEAMS: RawCatalogTeam[] = [
   { apiTeamId: 545, name: 'Samsunspor', code: 'SAM', country: 'Turkey', venueName: 'Samsun 19 Mayıs' },
 ];
 
+const PRIMEIRA_LIGA_TEAMS: RawCatalogTeam[] = [
+  { apiTeamId: 437, name: 'FC Porto', code: 'FCP', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/437.png' },
+  { apiTeamId: 1929, name: 'Benfica', code: 'SLB', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/1929.png' },
+  { apiTeamId: 2250, name: 'Sporting CP', code: 'SCP', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2250.png' },
+  { apiTeamId: 12215, name: 'Santa Clara', code: 'CDSC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/12215.png' },
+  { apiTeamId: 3699, name: 'Gil Vicente', code: 'GVFC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3699.png' },
+  { apiTeamId: 15784, name: 'Arouca', code: 'FCA', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/15784.png' },
+  { apiTeamId: 2994, name: 'Braga', code: 'SCB', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2994.png' },
+  { apiTeamId: 21607, name: 'Académico de Viseu', code: 'ACV', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21607.png' },
+  { apiTeamId: 21613, name: 'Alverca', code: 'ALV', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21613.png' },
+  { apiTeamId: 12698, name: 'FC Famalicao', code: 'FCF', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/12698.png' },
+  { apiTeamId: 3472, name: 'C.D. Nacional', code: 'CDN', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3472.png' },
+  { apiTeamId: 3696, name: 'Moreirense', code: 'MFC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3696.png' },
+  { apiTeamId: 5309, name: 'Vitória de Guimaraes', code: 'VSC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/5309.png' },
+  { apiTeamId: 21610, name: 'Estrela', code: 'EST', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21610.png' },
+  { apiTeamId: 3822, name: 'Rio Ave', code: 'RAFC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3822.png' },
+  { apiTeamId: 21581, name: 'Casa Pia', code: 'CPAC', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21581.png' },
+  { apiTeamId: 552, name: 'Maritimo', code: 'MAR', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/552.png' },
+  { apiTeamId: 12216, name: 'Estoril', code: 'EPF', country: 'Portugal', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/12216.png' },
+];
+
+const EREDIVISIE_TEAMS: RawCatalogTeam[] = [
+  { apiTeamId: 148, name: 'PSV Eindhoven', code: 'PSV', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/148.png' },
+  { apiTeamId: 139, name: 'Ajax Amsterdam', code: 'AJA', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/139.png' },
+  { apiTeamId: 146, name: 'Heerenveen', code: 'HEE', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/146.png' },
+  { apiTeamId: 152, name: 'FC Twente', code: 'TWE', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/152.png' },
+  { apiTeamId: 140, name: 'AZ Alkmaar', code: 'AZ', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/140.png' },
+  { apiTeamId: 142, name: 'Feyenoord Rotterdam', code: 'FEY', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/142.png' },
+  { apiTeamId: 143, name: 'Fortuna Sittard', code: 'FOR', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/143.png' },
+  { apiTeamId: 147, name: 'NEC Nijmegen', code: 'NEC', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/147.png' },
+  { apiTeamId: 145, name: 'FC Groningen', code: 'GRO', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/145.png' },
+  { apiTeamId: 3706, name: 'Go Ahead Eagles', code: 'GAE', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3706.png' },
+  { apiTeamId: 2566, name: 'Excelsior', code: 'EXC', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2566.png' },
+  { apiTeamId: 3736, name: 'SC Cambuur', code: 'CAM', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3736.png' },
+  { apiTeamId: 153, name: 'FC Utrecht', code: 'UTR', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/153.png' },
+  { apiTeamId: 2565, name: 'PEC Zwolle', code: 'PEC', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2565.png' },
+  { apiTeamId: 151, name: 'Sparta Rotterdam', code: 'SPA', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/151.png' },
+  { apiTeamId: 3735, name: 'Telstar', code: 'TEL', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3735.png' },
+  { apiTeamId: 2726, name: 'ADO Den Haag', code: 'ADO', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2726.png' },
+  { apiTeamId: 156, name: 'Willem II', code: 'WIL', country: 'Netherlands', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/156.png' },
+];
+
+const SUPER_LIG_TEAMS: RawCatalogTeam[] = [
+  { apiTeamId: 432, name: 'Galatasaray', code: 'GAL', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/432.png' },
+  { apiTeamId: 1895, name: 'Besiktas', code: 'BES', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/1895.png' },
+  { apiTeamId: 997, name: 'Trabzonspor', code: 'TRAB', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/997.png' },
+  { apiTeamId: 132335, name: 'Amed SFK', code: 'AMED', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132335.png' },
+  { apiTeamId: 436, name: 'Fenerbahce', code: 'FEN', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/436.png' },
+  { apiTeamId: 6870, name: 'Kasimpasa', code: 'KAS', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/6870.png' },
+  { apiTeamId: 995, name: 'Kocaelispor', code: 'KOC', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/995.png' },
+  { apiTeamId: 7914, name: 'Istanbul Basaksehir', code: 'IBFK', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7914.png' },
+  { apiTeamId: 7656, name: 'Caykur Rizespor', code: 'CAY', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7656.png' },
+  { apiTeamId: 789, name: 'Goztepe', code: 'GOZ', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/789.png' },
+  { apiTeamId: 996, name: 'Genclerbirligi', code: 'GEN', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/996.png' },
+  { apiTeamId: 7648, name: 'Konyaspor', code: 'KNY', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7648.png' },
+  { apiTeamId: 132334, name: 'Çorum FK', code: 'COR', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132334.png' },
+  { apiTeamId: 19267, name: 'Erzurum BB', code: 'ERZ', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/19267.png' },
+  { apiTeamId: 9078, name: 'Alanyaspor', code: 'ALA', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/9078.png' },
+  { apiTeamId: 11429, name: 'Samsunspor', code: 'SAM', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/11429.png' },
+  { apiTeamId: 20070, name: 'Gaziantep FK', code: 'GAZ', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20070.png' },
+  { apiTeamId: 20729, name: 'Eyupspor', code: 'EYU', country: 'Turkey', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20729.png' },
+];
+
+const LALIGA_2_TEAMS: RawCatalogTeam[] = [
+  { apiTeamId: 4438, name: 'Castellón', code: 'CAS', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/4438.png' },
+  { apiTeamId: 6832, name: 'Almería', code: 'ALM', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/6832.png' },
+  { apiTeamId: 12597, name: 'Burgos', code: 'BUR', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/12597.png' },
+  { apiTeamId: 3752, name: 'Eibar', code: 'EIB', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3752.png' },
+  { apiTeamId: 84, name: 'Mallorca', code: 'MLL', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/84.png' },
+  { apiTeamId: 3747, name: 'Granada', code: 'GRA', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3747.png' },
+  { apiTeamId: 9812, name: 'Girona', code: 'GIR', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/9812.png' },
+  { apiTeamId: 8447, name: 'Córdoba', code: 'COR', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/8447.png' },
+  { apiTeamId: 95, name: 'Real Valladolid', code: 'VLL', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/95.png' },
+  { apiTeamId: 3788, name: 'Sporting Gijón', code: 'RSG', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3788.png' },
+  { apiTeamId: 98, name: 'Las Palmas', code: 'LPA', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/98.png' },
+  { apiTeamId: 92, name: 'Real Oviedo', code: 'OVI', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/92.png' },
+  { apiTeamId: 11487, name: 'CD Sabadell', code: 'CDS', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/11487.png' },
+  { apiTeamId: 245, name: 'Tenerife', code: 'TEN', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/245.png' },
+  { apiTeamId: 20179, name: 'FC Andorra', code: 'AND', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20179.png' },
+  { apiTeamId: 7320, name: 'Eldense', code: 'ELD', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/7320.png' },
+  { apiTeamId: 17534, name: 'Leganés', code: 'LEG', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/17534.png' },
+  { apiTeamId: 2737, name: 'Albacete', code: 'ALB', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2737.png' },
+  { apiTeamId: 20983, name: 'Real Sociedad II', code: 'RSO2', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/20983.png' },
+  { apiTeamId: 131858, name: 'RC Celta Fortuna', code: 'CEL', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/131858.png' },
+  { apiTeamId: 3842, name: 'Cádiz', code: 'CAD', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3842.png' },
+  { apiTeamId: 5404, name: 'Ceuta', code: 'CEU', country: 'Spain', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/5404.png' },
+];
+
+const SAUDI_PRO_TEAMS: RawCatalogTeam[] = [
+  { apiTeamId: 929, name: 'Al Hilal', code: 'HIL', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/929.png' },
+  { apiTeamId: 817, name: 'Al Nassr', code: 'NSR', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/817.png' },
+  { apiTeamId: 22022, name: 'Al Qadsiah', code: 'QAD', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/22022.png' },
+  { apiTeamId: 8346, name: 'Al Ahli', code: 'AHL', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/8346.png' },
+  { apiTeamId: 2276, name: 'Al Ittihad', code: 'ITT', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2276.png' },
+  { apiTeamId: 793, name: 'Al Shabab', code: 'SHA', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/793.png' },
+  { apiTeamId: 130899, name: 'Neom SC', code: 'NEOM', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/130899.png' },
+  { apiTeamId: 22028, name: 'Al Kholood', code: 'KHO', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/22028.png' },
+  { apiTeamId: 8363, name: 'Al Ettifaq', code: 'ETT', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/8363.png' },
+  { apiTeamId: 131746, name: 'Al Diriyah', code: 'DIR', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/131746.png' },
+  { apiTeamId: 21829, name: 'Al Khaleej', code: 'KHA', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21829.png' },
+  { apiTeamId: 21827, name: 'Al Fayha', code: 'FAY', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21827.png' },
+  { apiTeamId: 21446, name: 'Al Faisaly', code: 'ALF', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21446.png' },
+  { apiTeamId: 21964, name: 'Al Hazem', code: 'HAZ', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21964.png' },
+  { apiTeamId: 21965, name: 'Al Riyadh', code: 'RIY', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21965.png' },
+  { apiTeamId: 18459, name: 'Al Taawoun', code: 'TAA', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/18459.png' },
+  { apiTeamId: 13033, name: 'Al Fateh', code: 'FAT', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/13033.png' },
+  { apiTeamId: 21833, name: 'Abha', code: 'ABH', country: 'Saudi Arabia', venueName: '', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/21833.png' },
+];
+
 export const DEFAULT_TEAMS_BY_COMPETITION: Record<
   string,
   Omit<Team, 'updatedAt'>[]
@@ -265,6 +376,11 @@ export const DEFAULT_TEAMS_BY_COMPETITION: Record<
   'league-2': buildLeagueTeams('league-2', CHAMPIONS_LEAGUE_TEAMS),
   'league-3': buildLeagueTeams('league-3', EUROPA_LEAGUE_TEAMS),
   'league-848': buildLeagueTeams('league-848', CONFERENCE_LEAGUE_TEAMS),
+  'league-94': buildLeagueTeams('league-94', PRIMEIRA_LIGA_TEAMS),
+  'league-88': buildLeagueTeams('league-88', EREDIVISIE_TEAMS),
+  'league-203': buildLeagueTeams('league-203', SUPER_LIG_TEAMS),
+  'league-141': buildLeagueTeams('league-141', LALIGA_2_TEAMS),
+  'league-307': buildLeagueTeams('league-307', SAUDI_PRO_TEAMS),
 };
 
 export function getAllDefaultTeams(updatedAt: string): Team[] {

@@ -97,6 +97,46 @@ const ESPN_LEAGUES: EspnLeagueMeta[] = [
     logo: 'https://media.api-sports.io/football/leagues/848.png',
     priority: 8,
   },
+  {
+    espnSlug: 'por.1',
+    competitionId: 'league-94',
+    name: 'Primeira Liga',
+    type: 'League',
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/14.png',
+    priority: 9,
+  },
+  {
+    espnSlug: 'ned.1',
+    competitionId: 'league-88',
+    name: 'Eredivisie',
+    type: 'League',
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/11.png',
+    priority: 10,
+  },
+  {
+    espnSlug: 'tur.1',
+    competitionId: 'league-203',
+    name: 'Süper Lig',
+    type: 'League',
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/18.png',
+    priority: 11,
+  },
+  {
+    espnSlug: 'esp.2',
+    competitionId: 'league-141',
+    name: 'LaLiga 2',
+    type: 'League',
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png',
+    priority: 12,
+  },
+  {
+    espnSlug: 'ksa.1',
+    competitionId: 'league-307',
+    name: 'Saudi Pro League',
+    type: 'League',
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png',
+    priority: 13,
+  },
 ];
 
 const LEAGUE_BY_COMP = new Map(ESPN_LEAGUES.map((l) => [l.competitionId, l]));

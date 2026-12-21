@@ -155,7 +155,7 @@ function startServerScheduler() {
       const todayKey = new Date().toISOString().slice(0, 10);
       const fixtures = await fetchFixturesByDate(
         todayKey,
-        [39, 61, 2, 3, 848, 140, 135, 78]
+        [39, 61, 2, 3, 848, 140, 135, 78, 94, 88, 203, 141, 307]
       );
       const runAt = new Date().toISOString();
       saveProviderConfig({ lastSyncAt: runAt });

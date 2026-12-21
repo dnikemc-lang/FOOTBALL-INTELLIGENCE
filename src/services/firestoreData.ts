@@ -200,9 +200,14 @@ export async function fetchPublicDashboardData(): Promise<PublicDashboardBundle>
     );
     const compSnap = await getDocs(compQ);
     if (!compSnap.empty) {
-      competitions = compSnap.docs
-        .map((d) => d.data() as Competition)
-        .sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
+      const byId = new Map(fallbackComps.map((c) => [c.id, c]));
+      for (const d of compSnap.docs) {
+        const remote = d.data() as Competition;
+        byId.set(remote.id, remote);
+      }
+      competitions = Array.from(byId.values()).sort(
+        (a, b) => (a.priority ?? 99) - (b.priority ?? 99)
+      );
     }
   } catch {
     // Keep bundled catalog if Firestore is unavailable on external static host
